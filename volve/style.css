@@ -1,0 +1,29 @@
+#vfl [hidden]{display:none!important}
+#vfl .vf-tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px}
+#vfl .vf-tabs a{flex:auto;text-decoration:none;text-align:center;color:var(--muted);font-weight:600;padding:12px 8px}
+#vfl .vf-tabs a[aria-current],#vfl .vf-tabs a:hover{color:var(--link);background:var(--bg);box-shadow:inset 0 -3px var(--link)}
+.vf-layout{display:grid;grid-template-columns:clamp(248px,26%,332px) minmax(0,1fr);align-items:start;gap:16px}
+#vfl #vf-form{display:grid;gap:10px}
+#vfl #vf-form .svr-row,#vfl #vf-form h3,#vfl #vf-form p{margin:0}
+#vfl #vf-form input,#vf-bar{width:100%}
+#vfl #vf-form details{margin:0;padding:8px}
+#vfl summary{cursor:pointer;font-weight:600;color:var(--link)}
+.vf-inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+#vf-out:has(#vf-wide){display:contents}
+#vf-wide{grid-column:1/-1}
+#vf-status,#vf-pick,#vf-read,#vf-legend{font-size:13px;line-height:1.7;font-variant-numeric:tabular-nums}
+#vfl .ss-warn{color:var(--ink);border-left:3px solid #c87e31;background:var(--bg);padding:6px 10px;font-size:13px}
+#vf-map{display:block;width:100%;border-radius:5px;touch-action:none;cursor:grab}
+.vf-scale{height:6px;margin:8px 0;background:linear-gradient(90deg,#26467d,#215b9c,#1d77ac,#1698af,#2eb4a5,#7dc79f,#c4d784,#f3ce6a,#ef9b4c,#ce5838)}
+#vf-pick{font-family:var(--mono);padding:8px;background:var(--bg);margin:6px 0}
+#vfl .ss-stats strong{font-size:clamp(15px,1.8cqw,22px)}
+#vf-plot{overflow-x:auto}
+#vf-plot svg{display:block;min-width:540px;width:100%;cursor:crosshair}
+#vf-read{margin-top:10px;text-align:center}
+#vfl .svr-scroll td,#vfl .svr-scroll th{white-space:nowrap}
+#vf-wide h3{border-top:1px solid var(--line);padding-top:12px;margin-top:18px}
+.vf-pairs{display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;gap:6px 16px;font:13px var(--mono)}
+.vf-pairs meter{display:block;width:100%;height:12px;accent-color:var(--link)}
+.vf-pairs meter::-webkit-meter-optimum-value{background:#178c96}
+@container(max-width:840px){.vf-layout{grid-template-columns:minmax(0,1fr)}.vf-inputs{grid-template-columns:repeat(auto-fit,minmax(115px,1fr))}}
+@container(max-width:490px){#vfl .vf-tabs a{text-align:left;flex-basis:100%}#vfl .ss-stats{grid-template-columns:1fr 1fr}.vf-pairs{gap:8px}.vf-pairs strong{font-size:11px}.vf-inputs{grid-template-columns:1fr 1fr}}

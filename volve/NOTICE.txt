@@ -1,0 +1,9 @@
+Volve · educational data extract
+Equinor ASA and Volve licence partners (ExxonMobil, Bayerngas and NPD)
+https://www.equinor.com/energy/volve-data-sharing
+Derived from Chris Dinneen, Volve2OPM, Includes at revision 8c724cfca4ec44c0a95ed880d7473eefae0a531a.
+https://github.com/dabiged/Volve2OPM/tree/8c724cfca4ec44c0a95ed880d7473eefae0a531a/Includes
+https://github.com/dabiged/Volve2OPM/blob/8c724cfca4ec44c0a95ed880d7473eefae0a531a/LICENSE.md
+Data and modifications shared under CC BY-NC-SA 4.0
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+Changes: retained MAPAXES, SPECGRID, COORD, ZCORN, ACTNUM, PORO and PERMX, removed comments and fault/deck operations, normalized whitespace, compressed and split data. Original blob IDs in manifest.js. Injection series extracted from the Equinor Volve Monthly Production Data workbook, F-4 and F-5, April 2014 to March 2016. Volumes used as reported. No endorsement, no warranty. Not for operations.

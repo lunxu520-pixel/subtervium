@@ -197,7 +197,7 @@
      input("hold","留出月数|Test months|検証月数|Mois de test",3,12,1)+input("sigma","σ · asinh",.05,1)+input("process","τ · asinh",0,.4):
      input("rate","I · m³/d",25,70)+input("bhp","A/B/P · MPa",10,12.5)+input("sigmaQ","σq · m³/d",.1,10)+input("sigmaP","σp · MPa",.01,1);
    const sites=field?"":`<label class="et-full">${L("追加候选 · XYZ|Extra site · XYZ|追加候補 · XYZ|Site ajouté · XYZ")}<select name="custom" id="et-custom"><option value="0">${L("默认 8 个|Default 8|既定 8|8 par défaut")}</option>${Array.from({length:60},(_,i)=>Object.values(E.marks).some(v=>E.idx(v)===i)||E.sites.some(v=>E.idx(v)===i)?"":mapLabel(cell(i),i+1)).join("")}</select></label>`;
-   host.innerHTML=`<div class="ss-tabs">${Object.keys(title).map((k,i)=>`<a href="#${k}" ${mode===k?'aria-current="page"':""}>0${i+1}　${L(title[k])}</a>`).join("")}</div>
+   host.innerHTML=`<a class="svr-link" href="volve-lab.html">${L("Volve 原始网格与注采优化|Volve grid & optimization|Volve 格子と最適化|Maillage et optimisation Volve")} ↗</a><div class="ss-tabs">${Object.keys(title).map((k,i)=>`<a href="#${k}" ${mode===k?'aria-current="page"':""}>0${i+1}　${L(title[k])}</a>`).join("")}</div>
    <div class="ss-grid"><form id="et-form" class="svr-panel">${controls}${input("count","集合成员|Members|メンバー|Membres",field?40:8,field?500:40,1)}${input("seed","种子|Seed|シード|Graine",1,99999999,1)}${sites}
    <div class="svr-row et-full"><button id="et-submit" class="svr-primary">${L("运行|Run|実行|Exécuter")}</button>${button("cancel","取消|Cancel|中止|Annuler")}${button("reset","默认值|Reset|初期化|Défaut")}</div>
    <label class="et-full">${L("复算 JSON|Replay JSON|再計算 JSON|Rejouer JSON")}<input id="et-load" type="file" accept=".json"></label>
