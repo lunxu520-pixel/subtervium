@@ -3,7 +3,14 @@ onmessage=async({data})=>{
  const progress=v=>postMessage({pct:Math.min(99,Math.floor(100*v))});
  try{
    if(data.kind==="fit"){
-     postMessage({study:VolveStudy.run(data.p,progress)});return;
+     const study=VolveStudy.run(data.p,t=>progress(.4*t));
+     study.audit=VolveAudit.audit(study,data.p,t=>progress(.4+.6*t));
+     postMessage({study});return;
+   }
+   if(data.kind==="sector"){
+     const coarse=VolveSector.run(data.mesh,data.p,t=>progress(t/3));
+     const fine=VolveSector.run(data.mesh,data.p,t=>progress((1+2*t)/3),2);
+     postMessage({sector:{coarse,fine}});return;
    }
    const texts=[];
    if(data.files){

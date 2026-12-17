@@ -15,8 +15,8 @@
    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
  }
  const csv=(name,rows)=>file(name+".csv","\ufeff"+[Object.keys(rows[0]),...rows.map(Object.values)].map(r=>r.join(",")).join("\r\n"),"text/csv;charset=utf-8");
- const tabs={grid:"角点网格|Corner grid|格子|Maillage",fit:"连通性反演|Connectivity|坑井間応答|Connectivité",plan:"注采优化|Allocation|配分最適化|Allocation"};
- const tab=()=>["fit","plan"].includes(location.hash.slice(1))?location.hash.slice(1):"grid";
+ const tabs={grid:"角点网格|Corner grid|格子|Maillage",sector:"三维水驱|3D flood|三次元水攻|Injection 3D",fit:"连通性反演|Connectivity|坑井間応答|Connectivité",plan:"注采优化|Allocation|配分最適化|Allocation"};
+ const tab=()=>["sector","fit","plan"].includes(location.hash.slice(1))?location.hash.slice(1):"grid";
  const source="https://github.com/dabiged/Volve2OPM/tree/8c724cfca4ec44c0a95ed880d7473eefae0a531a/Includes";
  const wells=["F-1 C","F-11","F-12","F-14","F-15 D"];
  let worker=null,seq=0,g=null,official=false,result=null,mode,parts=null,renderId=0;
@@ -24,6 +24,7 @@
  let p={...defaults};
  function status(text,warn=false){id("status").textContent=text;id("status").classList.toggle("ss-warn",warn)}
  function cancel(){
+   clearInterval(clock);clock=null;observer?.disconnect();observer=null;
    seq++;worker?.terminate();worker=null;
    for(const k of ["bar","cancel"])if(id(k))id(k).hidden=true;
    if(id("run"))id("run").disabled=false;
@@ -44,7 +45,12 @@
      if(data.pct!=null){id("bar").value=msg.parts?40+.6*data.pct:data.pct;return}
      cancel();status(l("完成|Complete|完了|Terminé"));
      try{
-       if(data.grid){g=data.grid;official=!msg.files;showGrid()}
+       if(data.grid){
+         if(!msg.files)sectorGrid=data.grid;
+         if(mode==="sector")sectorRun();
+         else{g=data.grid;official=!msg.files;showGrid()}
+       }
+       else if(data.sector)showSector(data.sector,msg.mesh);
        else{result=data.study;renderStudy()}
      }catch(e){fail(e.message)}
    };
@@ -53,7 +59,7 @@
  const scripts=new Map();
  globalThis.VolvePart=(i,j,x)=>{parts[i][j]=x};
  async function grid(files){
-   const j=begin();g=null;
+   const j=begin();if(mode==="grid")g=null;
    try{
      if(!files){
        parts??=VolveManifest.map(()=>[]);
@@ -204,10 +210,10 @@
     <p>U = qo − γ qw　·　Score = E[U] − λ SD(U)　·　n = ${d.grid.length}</p>
     <p class="ss-warn">${l("含水率固定为训练末三月体积比。无井底压力、注入能力曲线、经济成本或后续窜流反馈。ΔU 是模型效用差，不代表增产、收益或可执行井控。|Water cuts fixed at trailing three-month volume fractions. No BHP, injectivity, economics or future breakthrough feedback. ΔU is simulated utility only. Not operating guidance.|含水率は末尾3か月固定。坑底圧、圧入性、経済性、将来の水突破を無視。ΔU はモデル上の差。操業利用不可。|Fractions d’eau fixes sur trois mois. Sans pression de fond, injectivité, coûts ni percée future. ΔU simulée. Aucune consigne opérationnelle.")}</p>${metric}`;
    id("wide").innerHTML=`<div class="svr-row">${button("html","报告 HTML / PDF|Report HTML / PDF|報告 HTML / PDF|Rapport HTML / PDF",true)}${button("export",field?"qL · CSV":"Score · CSV")}${button("ens","ES-MDA · CSV")}${button("json","JSON")}</div>
-   ${results}<h3>${l("方法与数据|Method & data|手法とデータ|Méthode et données")}</h3>
+   ${results}${field?auditPanel(r.audit):""}<h3>${l("方法与数据|Method & data|手法とデータ|Méthode et données")}</h3>
    <p>Volve · 201404 – ${last} · ${l("首月初始化，按日历天数折算两注五采月均量。拟合总液量。|First month initializes liquid rates. Calendar-day rates for two injectors and five producers.|初月初期化、2圧入井と5生産井の暦日平均液量。|Premier mois pour initialiser les débits liquides. Deux injecteurs, cinq producteurs.")}</p>
    <p>τ dqL/dt + qL = B + f₄ I₄ + f₅ I₅　·　Σⱼ fᵢⱼ ≤ 1　·　R = σ² I　·　α = ${p.passes}</p>
-   <p>${l("按月恒注入解析积分，逐轮扰动观测并重新正演。条件响应系数受作业、其他井和共同停产影响，不能解释为地质连通概率。网格仅作独立几何研究。|Exact monthly integration at constant input. Perturb observations and rerun each pass. Operations and outages confound gains. They are not geological probabilities. Grid independent.|月間一定注水の解析積分。各反復で観測摂動と再計算。操業の影響を含み地質確率ではない。格子は独立。|Intégration mensuelle exacte à injection constante, observations perturbées à chaque passe. Gains influencés par les arrêts, sans probabilité géologique. Grille indépendante.")}</p>
+   <p>${l("按月恒注入解析积分，逐轮扰动观测并重新正演。条件响应系数受作业、其他井和共同停产影响，不能解释为地质连通概率。CRM 未使用三维网格。|Exact monthly integration at constant input. Perturb observations and rerun each pass. Operations and outages confound gains. They are not geological probabilities. Grid independent.|月間一定注水の解析積分。各反復で観測摂動と再計算。操業の影響を含み地質確率ではない。格子は独立。|Intégration mensuelle exacte à injection constante, observations perturbées à chaque passe. Gains influencés par les arrêts, sans probabilité géologique. Grille indépendante.")}</p>
    <a href="https://www.equinor.com/energy/volve-data-sharing">Volve · Equinor</a>　<a href="${new URL("NOTICE.txt",home)}">CC BY-NC-SA 4.0</a>　<a href="https://www.sciencedirect.com/science/article/pii/S0098300412000994">Emerick & Reynolds (2013)</a>　<a href="https://www.sciencedirect.com/science/article/pii/S0920410509002046">Sayarpour et al. (2009)</a>
    <p class="svr-note">${JSON.stringify(p)} · SHA-256 ${VolveBuild.volveHash}</p>`;
    function redraw(){
@@ -218,7 +224,11 @@
    id(field?"well":"beta").onchange=redraw;redraw();
    id("export").onclick=()=>csv(mode,field?r.wells.flatMap((w,j)=>w.series.map((v,i)=>({well:w.name,I4:r.rows[i].iw[0],I5:r.rows[i].iw[1],...v}))):d.grid);
    id("ens").onclick=()=>csv("ensemble",r.models.flatMap((m,j)=>m.map((v,i)=>({member:j+1,well:wells[i],...v}))));
-   id("json").onclick=()=>file("study.json",JSON.stringify({revision:VolveBuild.volveHash,p,trace,decision:d.best,summary:r.wells},null,2),"application/json");
+   id("json").onclick=()=>file("study.json",JSON.stringify({revision:VolveBuild.volveHash,p,trace,decision:d.best,summary:r.wells,audit:r.audit},null,2),"application/json");
+   if(field){
+     id("export").insertAdjacentHTML("afterend",button("audit","预测复核 CSV|Audit CSV|検証 CSV|Contrôle CSV"));
+     id("audit").onclick=()=>csv("audit",r.audit.wells.flatMap(w=>w.series.map(v=>({...v,beta:w.beta,J:w.J,online:v.online??null,pressure:v.pressure??null,extrapolate:v.extrapolate??null}))));
+   }
    id("html").onclick=()=>{
      const clone=id("out").cloneNode(true);
      clone.querySelectorAll("select").forEach(el=>el.parentElement.replaceWith(document.getElementById(el.id).selectedOptions[0].text));
@@ -237,12 +247,158 @@
    const j=begin();result=null;
    try{dispatch({kind:"fit",p},j)}catch(e){fail(e.message)}
  }
+ let sectorP={...VolveSector.defaults},clock=null,sectorGrid=null,observer=null;
+ function sectorForm(){
+   const labels={i:"I₀",j:"J₀",k:"K₀",dPin:"Δp max · MPa",bhp:"BHPₚ · MPa",limit:"Q max · m³/d",kv:"kᵥ / kₕ",days:"t · d",dt:"Δt max · d"};
+   return `<h3>Volve · 5 × 5 × 3</h3>
+    ${select("region","网格起点 · IJK|Grid origin · IJK|格子始点 · IJK|Origine · IJK",[["27,30,2","A · 27 / 30 / 2"],["73,33,2","B · 73 / 33 / 2"],["63,40,38","C · 63 / 40 / 38"],["","自定义|Custom|指定|Libre"]])}
+    <div class="vf-inputs">${Object.entries(labels).map(([k,v])=>{
+      const [min,max]=VolveSector.bounds[k];
+      return `<label>${v}<input type="number" name="${k}" min="${min}" max="${max}" value="${sectorP[k]}" required step="${k.length===1?1:"any"}" title="${min} – ${max}"></label>`;
+    }).join("")}</div>
+    ${select("pattern","中层注采对角线|Middle layer pair|中層の対角線|Paire médiane",[[0,"(1,1) → (5,5)"],[1,"(5,1) → (1,5)"]])}
+    <p class="svr-note">${l("只用内置 Volve 网格。自选窗口必须全部有效、相邻面吻合。|Bundled grid only. All cells must be active with matching faces.|内蔵格子のみ。全セル有効、面の一致が必要。|Grille intégrée. Toutes les cellules doivent être actives avec faces conformes.")}</p>`;
+ }
+ function sectorRun(){
+   const form=id("form");
+   if(!form.reportValidity())return;
+   sectorP={...Object.fromEntries(Array.from(new FormData(form),([k,v])=>[k,+v])),pattern:+id("pattern").value};
+   if(!sectorGrid){grid(null);return}
+   const j=begin();
+   try{dispatch({kind:"sector",mesh:VolveSector.mesh(sectorGrid,sectorP),p:sectorP},j)}
+   catch(e){fail(e.message)}
+ }
+ function bindSector(){
+   const form=id("form"),region=id("region");
+   region.value=[sectorP.i,sectorP.j,sectorP.k].join(",");
+   if(region.selectedIndex<0)region.value="";
+   id("pattern").value=sectorP.pattern;
+   form.oninput=e=>{
+     cancel();id("out").replaceChildren();status(l("请重新运行|Run again|再実行|Relancez"));
+     if(e.target===region&&region.value)region.value.split(",").forEach((x,j)=>form.elements["ijk"[j]].value=x);
+     if(["i","j","k"].includes(e.target.name))region.value="";
+   };
+   form.onsubmit=e=>{e.preventDefault();sectorRun()};
+   id("run").onclick=sectorRun;id("reset").onclick=()=>{sectorP={...VolveSector.defaults};mount()};
+   sectorRun();
+ }
+ function showSector({coarse,fine:r},m){
+   const p=sectorP,{cells,inj,prod}=m;
+   const frames=r.frames,last=frames.at(-1);
+   const label="教学情景 · 真实网格，假设井位与井控。独立于历史拟合。|Teaching scenario · real grid, hypothetical wells and controls. Independent of history matching.|実格子・仮想坑井の教材。履歴適合とは独立。|Scénario pédagogique · grille réelle, puits hypothétiques, indépendant du calage.";
+   const diff=Math.abs(coarse.oil-r.oil)/r.oil*100;
+   id("out").innerHTML=`<div>
+     <p class="ss-warn">${l(label)}</p>
+     ${cards([["PV",m.pv,"m³"],["Σ qo Δt",r.oil,"m³"],["fw",100*last.wc,"% · "+p.days+" d"],["ΔNp",diff,"% · Δt / 2"]])}
+     <div class="svr-row">${select("prop","场|Field|物性|Champ",[["sw","Sw"],["pressure","p · MPa"],["kx","kx · mD"],["phi","φ"]])}
+     ${select("level","K",[[0,"分层 3D|3D layers|3D 層|3D éclatée"],...[0,1,2].map(j=>[j+1,String(p.k+j)])])}
+     ${button("play","播放|Play|再生|Lecture")}<label><output id="vf-day"></output><input id="vf-t" type="range" min="0" max="24" value="24"></label></div>
+     <div id="vf-block"></div><small>${l("分层展开 · 层均值按孔隙体积加权 · 点击查看单元|Exploded layers · PV-weighted means · select a cell|分解図・間隙体積加重平均・セルを選択|Vue éclatée · moyennes pondérées par volume poreux · sélectionner une maille")}</small><div class="vf-scale"></div><div id="vf-range"></div><div id="vf-pick" aria-live="polite"></div>
+     </div><div id="vf-wide">
+     <div class="svr-row">${button("flowcsv","井动态 CSV|Well CSV|坑井 CSV|Puits CSV",true)}${button("fieldcsv","全时步场 CSV|All frames CSV|全時刻 CSV|Tous les pas CSV")}${button("replay","JSON")}</div>
+     <h3>${l("产液剖面与含水率|Liquid rates & water cut|液量・含水率|Débits et teneur en eau")}</h3>
+     <div id="vf-curves"></div>
+     ${table(["Δt max · d","CFL","Steps","Np · m³","Wp · m³","Max ε / PV","Max |Σq| · m³/d"],[coarse,r].map((v,j)=>[p.dt/(j+1),.12/(j+1),v.steps,v.oil,v.water,v.error,v.residual]))}
+     <p>${l("上图采用细时间步。两次计算同时减半时间步上限和单元流出体积分数上限。差值仅反映时间步敏感性。|Fine run shown. Both time and outflow limits are halved. Difference measures time sensitivity only.|細かい時間刻みを表示。時間と流出率の上限を半減し時間感度のみ比較。|Résultat fin. Pas maximal et fraction sortante divisés par deux. Écart temporel uniquement.")}</p>
+     <h3>${l("控制方程与边界|Equations & boundaries|方程式と境界|Équations et limites")}</h3>
+     <p>Σ qᵢⱼ = Qᵢ　·　PVᵢ ΔSwᵢ/Δt = Qwᵢ − Σ fw,up qᵢⱼ　·　qᵢⱼ = Tᵢⱼ λₜ,ₕ (pᵢ − pⱼ)</p>
+     <p>Sw₀ = Swc = Sor = 0.2　·　s = (Sw − 0.2)/0.6　·　krw = s²　·　kro = (1 − s)²　·　μw/o = 0.7 / 3 cP</p>
+     <p>${l("封闭、不可压、不计重力及毛管力。井指数固定，注入纯水，达到注量上限后降低注井压力。压力随当前饱和度稳态求解。|Closed, incompressible, no gravity or capillarity. Constant well conductance, pure water injection. Reduce injector pressure at rate cap. Steady pressure at each saturation state.|閉境界・非圧縮、重力と毛管力なし。井指数固定。純水注入、上限時に圧入圧低下。各飽和度で定常圧力。|Système fermé incompressible sans gravité ni capillarité. Indice fixe, eau pure, pression réduite au plafond. Pression stationnaire à chaque saturation.")}</p>
+     <p>J = 120 m³/(d·MPa)　·　Q max: ${f(r.capDays)} d　·　I+ ${ijk(inj)} → P− ${ijk(prod)}</p>
+     <p class="ss-warn">${l("八点高斯积分体积。两点通量近似使用面法向距离，面导流按串联阻力计算，流度取调和均值。非正交会引入空间误差。无断层跨面连接，不用于现场设计。|Eight-point Gauss volume. Two-point flux uses normal distances, series resistance and harmonic mobility. Skew causes spatial error. No fault connections or field design.|8点積分。面法線距離・直列抵抗・調和移動度の二点流束。非直交誤差あり。断層接続なし、現場設計不可。|Volume par huit points de Gauss. Flux à deux points, distances normales, résistances en série et mobilité harmonique. Erreur de non-orthogonalité. Sans failles, hors conception réelle.")} θmax = ${f(m.skew)}°</p>
+     <a href="${source}">Volve2OPM ↗</a>　<a href="https://www.cambridge.org/core/books/an-introduction-to-reservoir-simulation-using-matlabgnu-octave/consistent-discretizations-on-polyhedral-grids/85B4E512E3EA746EF141885FEAF066CC">Lie · Discretization ↗</a>
+     </div>`;
+   function ijk(n){const c=cells[n];return [c.i,c.j,c.k].join("/")}
+   function resize(){
+     const svg=id("block")?.querySelector("svg");
+     if(svg)svg.setAttribute("viewBox",id("block").clientWidth<480?svg.dataset.narrow:svg.dataset.full);
+   }
+   observer?.disconnect();observer=new ResizeObserver(resize);observer.observe(id("block"));
+   let picked=inj;
+   function inspect(){
+     const row=frames[+id("t").value],c=cells[picked];
+     id("pick").textContent=`IJK ${ijk(picked)}  ·  z ${f(c.x[2])} m  ·  φ ${f(c.phi)}  ·  kx ${f(c.kx)} mD  ·  Sw ${f(row.sw[picked])}  ·  ${f(row.pressure[picked])} MPa`;
+   }
+   function draw(){
+     const row=frames[+id("t").value],prop=id("prop").value,level=+id("level").value;
+     const values=row[prop]||cells.map(c=>c[prop]);
+     const [lo,hi]=prop==="sw"?[.2,.8]:prop==="pressure"?[p.bhp,p.bhp+p.dPin]:[Math.min(...values),Math.max(...values)];
+     id("day").textContent=f(row.day)+" d";
+     id("range").textContent=`${f(lo)} — ${f(hi)} · ${id("prop").selectedOptions[0].text}　 I+ ${f(row.pin)} MPa　 P− ${p.bhp} MPa`;
+     const offset=cells[0].c[0],shapes=cells.map((c,n)=>[0,1,3,2].map(b=>{
+       const [x,y,z]=c.c[b].map((v,j)=>v-offset[j]);
+       return level?[x,-y]:[x+.55*y,.22*x-.4*y+.3*z+Math.floor(n/25)*196];
+     }));
+     const flat=shapes.flat(),xs=flat.map(r=>r[0]),ys=flat.map(r=>r[1]);
+     const minX=Math.min(...xs),minY=Math.min(...ys),width=Math.max(...xs)-minX,height=Math.max(...ys)-minY;
+     const polys=shapes.map((points,n)=>{
+       if(level&&Math.floor(n/25)!==level-1)return "";
+       const color=ramp[Math.min(9,Math.max(0,Math.floor(10*(values[n]-lo)/(hi-lo||1))))];
+       const [x,y]=[0,1].map(k=>points.reduce((s,v)=>s+v[k],0)/4);
+       return `<g data-cell="${n}" tabindex="0" role="button" aria-label="IJK ${ijk(n)}"><polygon points="${points.join(" ")}" stroke="${picked===n?"#fff":"#0b2438"}" stroke-width="${picked===n?3:1}" fill="${color}"/><title>${ijk(n)} · ${f(values[n])}</title>${n===inj||n===prod?`<circle cx="${x}" cy="${y}" r="12" fill="#0b192c"/><text x="${x}" y="${y+4}" text-anchor="middle" fill="white" font-size="12">${n===inj?"I+":"P−"}</text>`:""}</g>`;
+     }).join("");
+     const stamps=[];
+     const labels=[0,1,2].map(z=>{
+       if(level&&level!==z+1)return "";
+       const top=shapes.slice(z*25,(z+1)*25).flat();
+       const x=Math.max(...top.map(v=>v[0])),y=top.reduce((s,v)=>s+v[1],0)/top.length;
+       const layer=cells.slice(z*25,(z+1)*25);
+       const mean=key=>layer.reduce((s,c,j)=>s+c.pv*row[key][25*z+j],0)/layer.reduce((s,c)=>s+c.pv,0);
+       stamps.push(`<div><b>K ${p.k+z}</b> <span>Sw ${(100*mean("sw")).toFixed(1)}%</span> <span>${mean("pressure").toFixed(2)} MPa</span></div>`);
+       return `<g class="vf-layer-text" transform="translate(${minX+width+34},${y})" font-family="monospace" font-size="14" fill="#b8cbe2">
+        <path stroke="#688aa7" d="M${x-(minX+width)-29} 0 H-9"/><text fill="#58ddce" y="-18">K = ${p.k+z}</text>
+        <text y="4">Sw ${(100*mean("sw")).toFixed(1)}%</text><text y="25">${mean("pressure").toFixed(2)} MPa</text></g>`;
+     }).join("");
+     id("block").innerHTML=`<svg style="--vf-aspect:${width+32}/${height+32}" data-narrow="${minX-16} ${minY-16} ${width+32} ${height+32}" viewBox="${minX-16} ${minY-16} ${width+158} ${height+32}" role="group" aria-label="IJK">${polys}${labels}</svg><div class="vf-stamps">${stamps.join("")}</div>`;
+     const svg=id("block").querySelector("svg");
+     svg.dataset.full=svg.getAttribute("viewBox");
+     resize();
+     inspect();
+     const yMax=Math.max(...frames.map(v=>v.q))*1.04;
+     const curves=[["qo","#128f81",v=>v.q*(1-v.wc)],["qw","#4681e8",v=>v.q*v.wc],["fw","#ba792e",v=>v.wc*yMax]];
+     id("curves").innerHTML=`<svg viewBox="0 0 680 182"><g fill="currentColor" font-size="13"><text x="6" y="16">${f(yMax)} m³/d</text><text x="595" y="16">100% fw</text><text x="12" y="170">0</text><text x="596" y="170">${p.days} d</text><path stroke="currentColor" opacity=".25" fill="none" d="M28 22H650M28 86H650M28 150H650"/><path stroke="currentColor" d="M${28+622*row.day/p.days} 22v128"/></g>${curves.map(([,color,u])=>`<polyline stroke="${color}" stroke-width="2.5" fill="none" points="${frames.map(v=>[28+622*v.day/p.days,150-128*u(v)/yMax]).join(" ")}"/>`).join("")}</svg><div class="ss-legend">${curves.map(([name,color,u],j)=>`<span><i style="background:${color}"></i>${name} ${j===2?f(100*row.wc)+"%":f(u(row))+" m³/d"}</span>`).join("")}</div>`;
+   }
+   const play=l("播放|Play|再生|Lecture");
+   function stop(){clearInterval(clock);clock=null;id("play").textContent=play}
+   id("play").onclick=()=>{
+     if(clock)return stop();
+     if(+id("t").value===24)id("t").value=0;
+     draw();id("play").textContent="Ⅱ";
+     clock=setInterval(()=>{id("t").value=+id("t").value+1;draw();if(+id("t").value>=24)stop()},300);
+   };
+   for(const k of ["t","level","prop"])id(k).oninput=()=>{
+     if(k==="t")stop();
+     if(k==="level"&&+id(k).value)picked=picked%25+25*(+id(k).value-1);
+     draw();
+   };
+   id("block").onclick=e=>{
+     const node=e.target.closest("[data-cell]");if(!node)return;
+     picked=+node.dataset.cell;draw();
+   };
+   id("block").onkeydown=e=>{
+     if(["Enter"," "].includes(e.key)){e.preventDefault();e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}));id("block").querySelector('[data-cell="'+picked+'"]')?.focus()}
+   };
+   id("flowcsv").onclick=()=>csv("synthetic-wells",frames.map(v=>({days:v.day,Pin_MPa:v.pin,Pout_MPa:p.bhp,I_m3d:v.q,qo_m3d:v.q*(1-v.wc),qw_m3d:v.q*v.wc,fw:v.wc,Np_m3:v.oil,Wp_m3:v.water,Wi_m3:v.injected})));
+   id("fieldcsv").onclick=()=>csv("synthetic-fields",frames.flatMap(v=>cells.map(({i,j,k,x,phi,kx,pv},n)=>({days:v.day,i,j,k,x_m:x[0],y_m:x[1],z_m:x[2],phi,kx_mD:kx,PV_m3:pv,Sw:v.sw[n],P_MPa:v.pressure[n]}))));
+   id("replay").onclick=()=>file("sector.json",JSON.stringify({scenario:"Synthetic controls / Volve2OPM",revision:VolveBuild.volveHash,p,mesh:m,coarse,fine:r},(_,v)=>ArrayBuffer.isView(v)?Array.from(v):v),"application/json");
+   draw();
+ }
+ function auditPanel(a){
+   return `<h3>${l("留出预测复核|Holdout audit|検証期間の再評価|Contrôle hors échantillon")} · RMSE · Sm³/d</h3>
+   ${table(["15/9","3M","CRM","β","3M + βΔCRM"],[...a.wells.map(w=>[w.name,w.flat,w.crm,w.beta,w.blend]),["Σ",a.scores[0],a.scores[1],"—",a.scores[2]]])}
+   <p>${l("仅在训练期内滚动重拟合三次，每次验证随后三个月。逐井最小二乘选择 β ∈ [0,1]。在末三月实测均值上叠加 CRM 相对自身末三月均值的变化，负值截零。β = 0 表示仅用基线。留出期注水已知。|Three expanding fits with three-month validation blocks inside training only. Per-well least squares β ∈ [0,1] adds the CRM change from its own trailing mean to the observed three-month mean, floored at zero. β = 0 retains the baseline. Test injection is known.|訓練期間内で3回再推定し各3か月検証。直近3か月の実測平均に CRM の同期間平均からの変化を加算し負値はゼロ。坑井別最小二乗 β ∈ [0,1]。ゼロなら基準のみ。検証時の注水量は既知。|Trois ajustements croissants et validations de trois mois sur entraînement seul. β ∈ [0,1] par moindres carrés par puits. Ajouter à la moyenne observée sur trois mois la variation du CRM depuis sa moyenne, minimum zéro. β nul garde la référence. Injection connue.")}</p>
+   <h3>${l("井下压力条件回放|Downhole pressure replay|坑内圧力による再現|Rejeu avec pression de fond")}</h3>
+   ${table(["15/9","Train","Test","J · Sm³/d/bar","RMSE · u","RMSE · u + p","p ↗↘"],a.wells.map(w=>[w.name,w.n,w.m,w.J,w.online,w.pressure,w.m?w.series.filter(x=>x.extrapolate).length:null]))}
+   <p class="ss-warn">${l("使用同期实际开井时数与井下仪表压力，仅作条件回放，不能视为提前预测。F-12 无有效压力，留空。J 为表观响应，压力越界月份计入末列。|Uses actual concurrent hours and gauge pressure for conditional replay, not advance prediction. F-12 lacks pressure. J is apparent response. Last column counts extrapolated months.|同月の実稼働時間と坑内計測圧を使う条件付き再現。事前予測不可。F-12 は欠測。J は見かけの応答。末列は外挿月数。|Heures et pression mesurées du même mois. Rejeu conditionnel sans prévision anticipée. F-12 sans pression. J apparent. Dernière colonne : mois extrapolés.")}</p>
+   <p>q = u max(0, q̄on − J (p − p̄))　·　J ≥ 0　·　u = h / (24 d)</p>
+   <p>${l("日压力按有效生产小时加权。有效覆盖 ≥90%，开井占比 ≥25%，训练 ≥6 月且压力方差 ≥1 bar²。按小时加权回归，在相同月份与 J=0 比较。|Daily pressure weighted by producing hours. Coverage ≥90%, uptime ≥25%, ≥6 train months and pressure variance ≥1 bar². Hour-weighted regression versus J=0 on identical months.|生産時間加重。網羅率90%以上、稼働25%以上、訓練6か月以上、分散1 bar²以上。同月で J=0 と時間加重回帰を比較。|Pression pondérée par heures. Couverture ≥90 %, activité ≥25 %, ≥6 mois, variance ≥1 bar². Régression pondérée en heures face à J=0 sur les mêmes mois.")}</p>`;
+ }
  function mount(){
    cancel();mode=tab();const isGrid=mode==="grid";
    const items=inputs.map(([k,label,min,max,step],i)=>`<label>${l(label)}${i>=5&&i<=7?" · Sm³/d":""}<input name="${k}" id="vf-${k}" type="number" required min="${min}" max="${max}" value="${p[k]}" step="${step??"any"}" title="${min} – ${max}"></label>`);
    root.innerHTML=`<div class="vf-tabs">${Object.entries(tabs).map(([k,v],i)=>`<a href="#${k}" ${mode===k?'aria-current="page"':""}>0${i+1}　${l(v)}</a>`).join("")}</div>
     <div class="vf-layout"><form class="svr-panel" id="vf-form">
-    ${isGrid?`<h3>Volve2OPM · METRIC</h3><p class="svr-note">108 × 100 × 63 · 13.7 MB</p>
+    ${mode==="sector"?sectorForm():isGrid?`<h3>Volve2OPM · METRIC</h3><p class="svr-note">108 × 100 × 63 · 13.7 MB</p>
     <label>${l("本地文件 · 支持多选|Local files · multi-select|複数選択|Fichiers locaux")}<input type="file" multiple id="vf-file"></label>
     <p class="svr-note">GRDECL · SPECGRID / DIMENS + COORD + ZCORN · m<br>+ ACTNUM / PORO / PERMX<br>≤ 160 MiB · ≤ 1.5M cells</p>
     <p>${l("请选择几何和配套属性文件。支持重复值 n*v。仅解析文本，文件不上传。|Select geometry with optional property files. Text and n*v repeats only. Files stay local.|形状と物性を選択。テキスト・n*v 対応。端末内で処理。|Sélectionnez géométrie et propriétés. Texte et répétitions n*v. Traitement local.")}</p>`:
@@ -254,9 +410,11 @@
    function fieldOpen(){return mode==="plan"?"open":""}
    id("cancel").hidden=true;
    id("cancel").onclick=()=>{cancel();status(l("已取消|Cancelled|中止|Annulé"))};
+   if(mode==="sector"){bindSector();return}
    if(isGrid){
      id("run").onclick=()=>grid(null);
      id("file").onchange=e=>{const a=Array.from(e.target.files);e.target.value="";if(a.length)grid(a)};
+     if(!g&&sectorGrid){g=sectorGrid;official=true}
      if(g)showGrid();else grid(null);
    }else{
      const form=id("form");
