@@ -1,0 +1,41 @@
+#discovery.volume-lab :is(.v-scenes,.v-pair,.v-coords,.v-action){display:grid;gap:12px;align-items:center}
+#discovery .v-scenes{grid-template-columns:1.4fr 1fr}
+#discovery .v-pair{gap:6px}
+#discovery .v-pair svg{display:block;width:100%;height:auto;background:#0c1e35;border-radius:6px;cursor:crosshair}
+#discovery :is(.v-stage,.v-action,.dd-pin){margin-bottom:12px}
+#discovery .v-coords{grid-template-columns:repeat(3,1fr);margin:12px 0 0}
+#discovery .v-coords label{font:13px ui-monospace,monospace}
+#discovery .v-action{grid-template-columns:1fr 1fr}
+#discovery .v-action button{min-height:44px}
+#discovery .v-rank{display:flex;align-items:center;gap:14px;width:100%;border:none;border-radius:0;border-bottom:1px solid var(--d-rule);justify-content:space-between;padding:8px;font:13px ui-monospace,monospace}
+#discovery .v-bars{flex:1}
+#discovery .v-bars i{display:block;height:5px;background:#91a3be}
+#discovery .v-bars i+i{background:var(--d-green);margin-top:2px}
+#discovery .v-stage .dd-tabs{margin:4px 0}
+#discovery.volume-lab hr{border:none;border-top:1px solid var(--d-rule);margin:16px 0}
+#v-stage{color:var(--d-green)}
+#v-status:not(:empty){padding:18px;background:var(--d-light);margin:12px 0}
+@media(max-width:1140px){
+ #discovery .v-scenes{grid-template-columns:1fr}
+ #discovery .v-scenes canvas{max-width:680px;margin:0 auto}
+ #discovery .v-pair{grid-template-columns:1fr 1fr}
+ #discovery .v-pair svg text{font-size:19px}
+}
+@media(max-width:730px){
+ #discovery .v-pair,#discovery .v-coords{grid-template-columns:1fr}
+ #discovery .v-pair svg text{font-size:20px}
+ #discovery .v-action{grid-template-columns:1fr}
+ #discovery .v-coords{gap:0}
+ #discovery .v-stage .dd-tabs{gap:3px}
+ #discovery .v-rank{gap:5px;font-size:12px}
+}
+
+#discovery .v-dual{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#discovery .v-dual svg{width:100%;display:block;background:#0c1e35;cursor:crosshair;border-radius:6px;margin-top:6px}
+@media(max-width:850px){#discovery .v-dual{grid-template-columns:1fr}#discovery .v-dual svg text{font-size:19px}}
+
+#discovery .v-pred{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))}
+#discovery .v-pred label{display:grid;gap:6px;font-size:13px;align-content:end}
+#discovery .v-pred input,#discovery .v-pred select{width:100%;min-width:0;box-sizing:border-box}
+#discovery #v-property,#discovery #v-sensor,#discovery #v-history{max-width:100%;min-width:0;flex-shrink:1}
+#discovery .v-stage .dd-scroll{overflow:auto}

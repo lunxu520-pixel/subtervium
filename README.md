@@ -1,2 +1,21 @@
-# subtervium
-Subtervium · Interactive subsurface and energy engineering labs. Explore reservoir simulation, well histories and uncertainty in four languages.
+# Subtervium
+
+Interactive subsurface and energy engineering experiments in Chinese, English, Japanese and French.
+
+[中文](https://lunxu520-pixel.github.io/subtervium/) · [English](https://lunxu520-pixel.github.io/subtervium/en/) · [日本語](https://lunxu520-pixel.github.io/subtervium/ja/) · [Français](https://lunxu520-pixel.github.io/subtervium/fr/)
+
+## Research workbenches
+
+- [Multi-well history matching](https://lunxu520-pixel.github.io/subtervium/en/ensemble-lab.html) compares production forecasts against a three-month baseline and uses a separate synthetic 3D case to evaluate infill locations under uncertainty.
+- [Reservoir studies](https://lunxu520-pixel.github.io/subtervium/en/research-studies.html) covers decline forecasts, oil–water simulation and continuous Bayesian inversion.
+- [3D studio](https://lunxu520-pixel.github.io/subtervium/en/studio-3d.html) supports geological modeling and pressure-response experiments.
+
+## Running locally
+
+This repository contains the static site. Serve its root with `python -m http.server 8000 --bind 127.0.0.1` and open http://127.0.0.1:8000/. A separate local Streamlit app is outside this deployment.
+
+## Data and scope
+
+The Volve teaching extract includes monthly oil, water and on-stream hours for five wells from April 2014 to April 2016. Source: [Equinor Volve](https://www.equinor.com/energy/volve-data-sharing), Equinor and the former Volve licence partners, ExxonMobil, Bayerngas and NPD. [Data extract terms · CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Monthly volumes are converted to calendar-day rates. The three-field history study uses [FactPages monthly production](https://factpages.sodir.no/en/field/tableview/production/saleable/monthly) under NLOD 2.0. Other dataset credits and assumptions appear in the respective labs.
+
+Synthetic scenarios are educational models. Their outputs are unsuitable for operational or safety decisions. This site is an independent project.

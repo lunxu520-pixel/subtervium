@@ -1,0 +1,55 @@
+#discovery.decision-lab{--stay:#2260c6;--switch:#007e79}
+[data-theme=dark] #discovery.decision-lab{--stay:#80adff;--switch:#46d2c0}
+#discovery.decision-lab [hidden]{display:none!important}
+#discovery.decision-lab :is(.dd-card,.dd-pin){margin-bottom:14px}
+#discovery.decision-lab #dc-meta{color:var(--d-green)}
+#discovery .dc-grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(320px,1fr);gap:14px;align-items:start}
+#discovery #dc-run{padding:12px 0;border-top:1px solid var(--d-rule)}
+#discovery #dc-run input{width:100px}
+#discovery #dc-n{width:70px}
+#discovery :is(.dc-input,.dc-trace-grid){display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#discovery .dc-input label{font-size:12px;display:grid;align-content:end;gap:4px}
+#discovery .dc-input input{width:100%;font-size:14px;min-height:36px}
+#discovery.decision-lab input:invalid{border-color:#df8237}
+#discovery.decision-lab hr{border:0;border-top:1px solid var(--d-rule);margin:16px 0}
+#discovery.decision-lab .dd-tabs [aria-pressed=true]{background:var(--d-light);color:var(--d-blue);border-color:var(--d-blue)}
+#discovery .dc-sample{padding:8px 12px;margin:12px 0;background:var(--d-light);border-left:3px solid var(--switch)}
+#discovery .dc-sample.thin{border-color:#e88e36}
+#discovery .dc-sample p{margin:0}
+#discovery .dc-bars{max-height:474px;overflow-y:auto;margin-bottom:6px}
+#discovery :is(.dc-axis,.dc-row){display:grid;grid-template-columns:29px 1fr 74px 66px;align-items:center;gap:10px;text-align:right;width:100%;padding:0 10px;font:13px/1.4 ui-monospace,monospace}
+#discovery .dc-axis{background:var(--d-light);color:var(--d-dim);min-height:32px;font-size:12px}
+#discovery .dc-axis span:nth-child(2){display:flex;justify-content:space-between}
+#discovery .dc-axis i{font-style:normal}
+#discovery .dc-row{border:0;border-radius:0;border-bottom:1px solid var(--d-rule);min-height:34px}
+#discovery .dc-row[aria-pressed=true]{background:var(--d-light);color:var(--d-blue);box-shadow:inset 3px 0 var(--d-blue)}
+#discovery .dc-row:focus-visible{outline-offset:-2px}
+#discovery .dc-track{height:100%;display:block;position:relative;min-height:33px}
+#discovery .dc-track::before,#discovery .dc-track::after,#discovery .dc-track i{position:absolute;display:block;content:""}
+#discovery .dc-track::before{left:var(--origin);height:100%;width:1px;background:var(--d-dim)}
+#discovery .dc-track i{background:var(--c);height:5px;top:calc(50% - 2.5px);left:var(--left);width:var(--w);opacity:.6}
+#discovery .dc-track::after{background:var(--c);left:var(--end);width:var(--r);height:var(--r);top:50%;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 1px var(--d-bg)}
+#discovery .dc-legend{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:13px;margin:10px 0 14px}
+#discovery .dc-a{color:var(--stay)}
+#discovery .dc-b{color:var(--switch)}
+#discovery .dc-trace-grid{grid-template-columns:minmax(0,2.5fr) minmax(215px,1fr);align-items:center}
+#discovery .dc-plot{overflow-x:auto}
+#discovery .dc-plot svg{min-width:490px;width:100%;height:auto}
+#discovery.decision-lab .dd-scroll{margin-bottom:10px}
+#discovery.decision-lab table{white-space:nowrap}
+#discovery.decision-lab #dc-observations input{width:170px}
+#discovery.decision-lab #dc-job{position:sticky;top:60px;z-index:4;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px;background:var(--d-light)}
+#dc-job progress{flex:1;accent-color:var(--switch)}
+#dc-warning:not(:empty){padding:12px;border-left:3px solid #e88e36;background:var(--d-light);overflow-wrap:anywhere;margin:10px 0}
+#discovery.dc-invalid :is(#dc-stats,#dc-chart,#dc-inspect,#dc-risk,#dc-ledger,#dc-trace,#dc-ess){display:none}
+@media(max-width:1180px){#discovery .dc-grid{grid-template-columns:1fr}#discovery .dc-input{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){#discovery .dc-trace-grid{grid-template-columns:1fr}}\n@media(max-width:760px){
+ #discovery .dc-input{grid-template-columns:1fr 1fr}
+ #discovery .dc-trace-grid{grid-template-columns:1fr}
+ #discovery :is(.dc-axis,.dc-row){grid-template-columns:19px 1fr 58px 52px;gap:5px;font-size:11px;padding:0 3px}
+ #discovery .dc-row{min-height:39px}
+ #discovery .dc-bars{max-height:390px}
+ #discovery.decision-lab .dd-stats strong{font-size:14px}
+ #discovery.decision-lab #dc-observations input{width:107px}
+}
+\n#dc-observations{margin-bottom:10px}\n

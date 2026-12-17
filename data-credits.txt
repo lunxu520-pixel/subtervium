@@ -1,0 +1,20 @@
+数据署名与许可 / Data credits and licences
+
+2015–2024 · Monthly net oil by field
+Source: Norwegian Offshore Directorate, FactPages, Norwegian Licence for Open Government Data (NLOD).
+https://factpages.sodir.no/en/field/tableview/production/saleable/monthly
+https://www.sodir.no/en/facts/data-and-analyses/open-data/
+https://data.norge.no/nlod/en/2.0
+Subset of three fields. Net volumes converted from million Sm³ to Sm³, with signed values preserved. Daily means use the calendar days in each month. Forecasts are independent model results.
+
+2016 · Kansas well logs
+B. Hall, Facies classification using machine learning. SEG Geophysical Tutorials, University of Kansas teaching data.
+https://github.com/seg/tutorials-2016/tree/master/1610_Facies_classification
+https://github.com/seg/tutorials-2016#readme
+Selected seven wells and five log features from training_data.csv. Excluded Recruit F9. Classifiers and validation are independent implementations.
+
+2018 · Utah FORGE 58-32
+Greg Nash and Joe Moore, University of Utah, Energy & Geoscience Institute.
+https://doi.org/10.15121/1452735
+https://creativecommons.org/licenses/by/4.0/
+Filtered and aggregated records. Reported predictions are calculated by this project.

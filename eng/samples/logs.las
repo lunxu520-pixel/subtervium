@@ -1,0 +1,27 @@
+~Version
+VERS. 2.0 : CWLS
+WRAP. NO : unwrapped
+~Well
+WELL. SYNTHETIC-01 : teaching example
+NULL. -999.25 : missing
+~Curve
+DEPT.M : measured depth
+GR.API : gamma
+RT.OHMM : deep resistivity
+RHOB.G/CC : density
+NPHI.V/V : neutron
+DT.US/FT : sonic
+~A
+2400 118 3 2.52 0.29 91
+2401 105 3 2.5 0.32 93
+2402 55 7 2.32 0.22 83
+2403 40 25 2.26 0.21 85
+2404 36 44 2.21 0.2 88
+2405 28 67 2.18 0.12 89
+2406 29 70 2.15 0.1 90
+2407 37 30 2.22 0.22 87
+2408 50 12 2.26 0.24 86
+2409 40 1.5 2.25 0.23 86
+2410 46 2 2.29 0.24 85
+2411 95 4 2.5 0.31 94
+2412 130 2 2.57 0.34 95

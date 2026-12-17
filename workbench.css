@@ -1,0 +1,98 @@
+/* Shared console layout. Design tokens and themes are defined in desk.css. */
+body[data-desk] {--warn:#985300;--panel-radius:6px}
+html[data-theme=dark] body[data-desk]{--warn:#ffbe65}
+body[data-desk] :is(.sheet,.sbar,.ds-sc){border-radius:var(--panel-radius)}
+body[data-desk] .ds-crumb{min-width:0;max-width:33vw;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:12px}
+body[data-desk] #ds-side .ds-task{border-left:1px solid #38516d;margin-left:12px}
+body[data-desk] #ds-side .ds-task summary{font-size:12px;color:#bdd0e4;padding-block:5px}
+body[data-desk] #ds-side .ds-task a{margin:2px 0 2px 8px;padding:5px 8px;font-size:13px}
+#ds-side .ds-quant{overflow-wrap:anywhere}#ds-side .ds-quant code{white-space:normal}
+#ds-home .ds-hero{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);border-radius:6px;border-left:4px solid #3699bf}
+#ds-home .ds-hero>div{padding:20px 24px}#ds-home .ds-hero p{max-width:62ch;margin-bottom:12px}
+#ds-home .ds-cover{height:100%;min-height:204px}#ds-home .ds-cover svg{width:100%;height:100%}
+#ds-home .ds-launch{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px;padding:12px 16px;border:1px solid var(--line);background:var(--card);border-radius:6px;margin-block:12px}
+#ds-home #ds-personal{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+#ds-home #ds-personal>div{margin:0;border:0;border-radius:0;border-bottom:1px solid var(--line);padding:12px 16px;background:transparent}
+#ds-home #ds-personal>div>b{display:block;color:var(--muted);font-size:13px}
+#ds-home #ds-personal a{font-size:13px;padding:4px 0;overflow-wrap:anywhere}
+#ds-home .ds-matrix{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+#ds-home .ds-matrix>a{border:0;border-radius:0;padding:12px}
+body[data-desk] .wb-workspace{display:grid;align-items:start;grid-template-columns:minmax(205px,.85fr) minmax(0,2.3fr) minmax(170px,.75fr);gap:12px}
+body[data-desk] .wb-workspace:has(#wb-parameters[hidden]){grid-template-columns:minmax(0,3fr) minmax(185px,1fr)}
+body[data-desk] :is(.wb-workspace,#wb-comparison) h2{font-size:18px}
+body[data-desk] .wb-workspace .fields{display:block}
+.wb-workspace fieldset{min-width:0;border:0;padding:8px 0 0;margin:0 0 12px;border-top:1px solid var(--line)}
+.wb-workspace legend{padding-right:8px;color:var(--link);font-size:13px;font-weight:650}
+body[data-desk] .wb-workspace fieldset label{display:block;margin-bottom:8px}
+body[data-desk] .wb-workspace label .wb-alt{display:block;color:var(--muted);font-size:12px;line-height:1.25}
+.wb-workspace label input:not([type=range]),.wb-workspace fieldset select{width:100%;margin-top:4px}
+.wb-workspace input[aria-invalid=true]{outline:2px solid var(--danger);outline-offset:-2px}
+#wb-state{float:none;display:block;font-weight:650;color:var(--good)}
+#wb-state[data-state=error]{color:var(--danger)}
+.wb-insights h3{font-size:15px;margin:14px 0 4px}.wb-insights p{font-size:13px}
+.wb-workspace #interpretation:empty,.wb-workspace #fault:empty{display:none}
+#wb-comparison{margin-block:14px}
+.wb-pin{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.wb-scroll,.method math[display=block]{max-width:100%;overflow-x:auto}
+.wb-scroll{font-size:13px;color:var(--muted)}
+.wb-scroll table{width:100%;border-collapse:collapse;color:var(--ink)}
+.wb-scroll th,.wb-scroll td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;font:13px var(--mono);vertical-align:top;min-width:7ch}
+.wb-scroll tr :first-child{text-align:left;font:inherit}
+.wb-scroll thead th{background:var(--soft);color:var(--ink);font:600 13px var(--ui)}
+.method math[display=block]{display:block;padding:8px 4px;color:var(--ink);font-size:1.15em;text-align:left}
+.wb-workspace #results .stats{grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr))}
+@media(max-width:1450px){body[data-desk] .wb-workspace{grid-template-columns:minmax(215px,1fr) minmax(0,2.3fr)}.wb-insights{grid-column:1/-1}body[data-desk] .wb-workspace:has(#wb-parameters[hidden]){grid-template-columns:1fr}}
+@media(max-width:900px){#ds-home #ds-personal{grid-template-columns:repeat(2,minmax(0,1fr))}body[data-desk] .wb-workspace,body.ds-inspect .wb-workspace{grid-template-columns:1fr}.wb-workspace #fields fieldset{margin-bottom:6px}}
+@media(max-width:640px){#ds-home .ds-hero{grid-template-columns:1fr}#ds-home .ds-cover{height:150px;min-height:0}#ds-home #ds-personal{grid-template-columns:1fr}.wb-scroll{max-width:100%}#ds-home .ds-launch{gap:6px 14px}}
+
+
+#wb-risk{border-left:3px solid var(--line);padding-left:8px}#wb-risk[data-state=warning]{border-color:var(--warn);color:var(--warn)}
+#ds-jobs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+#ds-home #ds-jobs b{font-size:13px;font-weight:500}
+#ds-jobs p{margin:0;color:var(--good)}
+#ds-home #ds-personal form input{flex:1;min-height:34px;padding:6px 8px}
+#ds-home #ds-personal form button{width:36px;min-height:34px;margin:0}
+#ds-personal label{overflow-wrap:anywhere}
+#ds-home .ds-head{gap:8px;flex-wrap:wrap}
+body[data-desk] #ds-jobs a{font-size:13px}
+body[data-desk] .wb-workspace .sheet{margin-block:0}
+.wb-workspace #wb-parameters .actions{gap:6px;flex-wrap:wrap}
+.wb-workspace #wb-parameters .actions button{font-size:13px;flex:1 1 auto;margin:0}
+.wb-workspace fieldset:has([aria-invalid=true]) legend{color:var(--danger)}
+#wb-method .wb-substitution{display:block;white-space:pre-wrap;line-height:1.9;padding:12px}
+#wb-method details[open]>summary{margin-bottom:10px}
+#wb-method .ref{display:flex;flex-wrap:wrap;gap:8px 16px}
+#wb-method .ref a{overflow-wrap:anywhere}
+#wb-differences{max-height:32rem;overflow:auto}
+#wb-differences thead th{position:sticky;top:0;z-index:1}
+#wb-differences tbody th{background:var(--card);position:sticky;left:0}
+#wb-differences thead th:first-child{left:0;z-index:2}
+#wb-differences th:first-child{max-width:32vw}
+#wb-comparison .wb-pin button{font-size:13px}
+@media(min-width:901px){
+  body[data-desk] #wb-parameters{max-height:calc(100vh - 100px);overflow:auto;scrollbar-width:thin}
+  body[data-desk] #wb-parameters .actions{position:sticky;bottom:-16px;padding:10px 0;background:var(--card);border-top:1px solid var(--line)}
+  #wb-parameters input{scroll-margin-bottom:145px}
+}
+@media(max-width:640px){#ds-jobs{font-size:12px}#wb-comparison .wb-pin button{flex:1 1 44%}}
+
+body[data-desk] #results :is(#readout,#pathend,.ds-sc output){color:var(--muted);float:none;font-family:var(--mono)}
+body[data-desk] #wb-locate{color:var(--danger);border-color:currentColor}
+body[data-desk] .wb-workspace:has(#results[hidden]) .wb-insights{grid-column:2/-1}
+@media(max-width:900px){body[data-desk] .wb-workspace:has(#results[hidden]) .wb-insights{grid-column:1/-1;grid-row:1}}
+
+/* Project review and spatial probe */
+#ew-review-state:not([hidden]){padding:8px 12px;background:var(--surface);color:var(--ink);border-left:3px solid #14b8a6;overflow-wrap:anywhere}
+#ew-diff .review{padding:12px 0;min-width:0;overflow-wrap:anywhere}
+#ew-diff .review h2{font-size:18px;margin:0}
+#ew-diff .review details{padding:8px 0;border-bottom:1px solid var(--line)}
+#ew-diff .issue{color:var(--warn)}
+#ew-diff td{max-width:320px;white-space:normal;overflow-wrap:anywhere}
+#ew-diff td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+#ew .ev-picker{border-block:1px solid var(--line);padding:8px 0;margin:8px 0}
+#ew .ev-picker label{display:flex;gap:6px;align-items:center}
+#ew .ev-picker select{min-width:56px;width:auto}
+#ew .ev-picker output{flex:1 1 240px;font-size:13px;font-variant-numeric:tabular-nums}
+#ev-visual [data-slice],#ev-visual [data-cell]{cursor:crosshair}
+#ev-trace:not(:empty){padding:12px 0;border-top:1px solid var(--line)}
+#ew #ew-clear-compare[hidden]{display:none}

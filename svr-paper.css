@@ -1,0 +1,17 @@
+#svr-paper p,#svr-paper summary{overflow-wrap:anywhere}
+#svr-paper details{margin-block:10px}
+#svr-paper summary{cursor:pointer;color:var(--link)}
+#svr-paper #rp-status{margin:12px 0;color:var(--good);font-weight:600;overflow-wrap:anywhere}
+#svr-paper #rp-status.rp-flag{color:var(--ink)}
+#svr-paper .rp-bar{display:flex;height:12px;margin:14px 0;overflow:hidden;border-radius:3px}
+#svr-paper .rp-bar span:nth-child(1),#rp-out>.svr-scroll tr:nth-child(1){--rp:#2775d3}
+#svr-paper .rp-bar span:nth-child(2),#rp-out>.svr-scroll tr:nth-child(2){--rp:#0da58c}
+#svr-paper .rp-bar span:nth-child(3),#rp-out>.svr-scroll tr:nth-child(3){--rp:#8c79d7}
+#svr-paper .rp-bar span{background:var(--rp)}
+#rp-out>.svr-scroll tbody tr td:first-child{border-left:4px solid var(--rp)}
+#svr-paper .svr-scroll{overflow:auto;max-width:100%;margin:10px 0}
+#svr-paper .svr-scroll table{font-variant-numeric:tabular-nums;width:100%}
+#svr-paper .svr-scroll td{white-space:nowrap}
+#svr-paper #rp-factor{width:105px}
+#svr-paper .svr-row label{max-width:100%;min-width:0}
+#svr-paper .svr-row select{max-width:100%}

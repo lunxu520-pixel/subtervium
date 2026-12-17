@@ -1,0 +1,25 @@
+#research-cases{font:15px/1.65 system-ui;max-width:1180px;margin:0 auto 40px;color:var(--ink);--case:#fff;--rule:#d9e3ef;--accent:#1654bc;--tint:#edf5ff}
+[data-theme=dark] #research-cases{--case:#11253a;--rule:#355069;--accent:#8ac4ff;--tint:#192f4d}
+#research-cases :is(nav,footer){display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:none;padding:0;margin:0 0 16px;border:0}
+#research-cases :is(nav a,button,.rc-open){padding:8px 12px;color:var(--ink);background:var(--case);font:inherit;font-size:14px;border:1px solid var(--rule);border-radius:5px;cursor:pointer;text-decoration:none;max-width:100%}
+#research-cases :is([aria-current=page],button:hover,nav a:hover){background:var(--tint);color:var(--accent);border-color:var(--accent)}
+#research-cases article{background:var(--case);padding:clamp(12px,2vw,24px);border:1px solid var(--rule);border-radius:8px}
+#research-cases h2{font-size:clamp(20px,2vw,25px);margin:6px 0;line-height:1.35}
+#research-cases small,#research-cases a{color:var(--accent)}
+#research-cases .rc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(168px,100%),1fr));gap:12px;margin:20px 0}
+#research-cases .rc-grid div{border-left:2px solid var(--rule);padding-left:12px;font-size:14px}
+#research-cases strong{display:block;font-size:21px;font-variant-numeric:tabular-nums}
+#research-cases strong small{font-size:14px}
+#research-cases .rc-note{background:var(--tint);padding:12px;border-left:3px solid #14b8a6}
+#research-cases .rc-open{color:#fff;background:#1856c0}
+#rc-chart{max-width:100%;min-width:0;overflow:auto}
+#rc-chart svg{max-width:100%;display:block}
+@media print{#research-cases :is(nav,footer,button){display:none}#research-cases article{break-inside:avoid}}
+
+#research-cases #rc-pick{display:none}
+@media screen and (max-width:700px){
+ #research-cases nav{display:none}
+ #research-cases #rc-pick{display:block;background:var(--case);color:var(--ink);border:1px solid var(--rule);border-radius:4px;width:100%;padding:10px;font-size:14px;margin-bottom:12px}
+ #research-cases .rc-grid{grid-template-columns:repeat(2,minmax(0,1fr));font-size:13px;overflow-wrap:anywhere}
+ #research-cases strong{font-size:16px}
+}
