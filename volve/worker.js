@@ -2,6 +2,9 @@
 onmessage=async({data})=>{
  const progress=v=>postMessage({pct:Math.min(99,Math.floor(100*v))});
  try{
+   if(data.kind==="joint"){
+     postMessage({joint:JointStudy.run(data.mesh,data.wells,data.p,progress)});return;
+   }
    if(data.kind==="loop"){
      postMessage({loop:VolveLoop.run(data.mesh,data.p,progress)});return;
    }

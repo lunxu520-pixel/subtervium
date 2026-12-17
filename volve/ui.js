@@ -15,8 +15,8 @@
    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
  }
  const csv=(name,rows)=>file(name+".csv","\ufeff"+[Object.keys(rows[0]),...rows.map(Object.values)].map(r=>r.join(",")).join("\r\n"),"text/csv;charset=utf-8");
- const tabs={grid:"角点网格|Corner grid|格子|Maillage",sector:"三维水驱|3D flood|三次元水攻|Injection 3D",fit:"连通性反演|Connectivity|坑井間応答|Connectivité",plan:"注采优化|Allocation|配分最適化|Allocation",wells:"井轨迹与完井|Well records|坑跡と仕上げ|Puits",loop:"反演与闭环|Closed loop|逆解析と制御|Boucle fermée"};
- const tab=()=>["sector","fit","plan","wells","loop"].includes(location.hash.slice(1))?location.hash.slice(1):"grid";
+ const tabs={grid:"角点网格|Corner grid|格子|Maillage",sector:"三维水驱|3D flood|三次元水攻|Injection 3D",fit:"连通性反演|Connectivity|坑井間応答|Connectivité",plan:"注采优化|Allocation|配分最適化|Allocation",wells:"井轨迹与完井|Well records|坑跡と仕上げ|Puits",loop:"反演与闭环|Closed loop|逆解析と制御|Boucle fermée",joint:"联合研究|Joint study|統合研究|Étude conjointe"};
+ const tab=()=>["sector","fit","plan","wells","loop","joint"].includes(location.hash.slice(1))?location.hash.slice(1):"grid";
  const source="https://github.com/dabiged/Volve2OPM/tree/8c724cfca4ec44c0a95ed880d7473eefae0a531a/Includes";
  const wells=["F-1 C","F-11","F-12","F-14","F-15 D"];
  let worker=null,seq=0,g=null,official=false,result=null,mode,parts=null,renderId=0;
@@ -47,11 +47,13 @@
      try{
        if(data.grid){
          if(!msg.files)sectorGrid=data.grid;
-         if(mode==="loop")fieldUI.runLoop();
+         if(mode==="joint")jointUI.start();
+         else if(mode==="loop")fieldUI.runLoop();
          else if(mode==="sector")sectorRun();
          else{g=data.grid;official=!msg.files;showGrid()}
        }
        else if(data.loop)fieldUI.showLoop(data.loop);
+       else if(data.joint)jointUI.show(data.joint);
        else if(data.sector)showSector(data.sector,msg.mesh);
        else{result=data.study;renderStudy()}
      }catch(e){fail(e.message)}
@@ -396,12 +398,13 @@
    <p>${l("日压力按有效生产小时加权。有效覆盖 ≥90%，开井占比 ≥25%，训练 ≥6 月且压力方差 ≥1 bar²。按小时加权回归，在相同月份与 J=0 比较。|Daily pressure weighted by producing hours. Coverage ≥90%, uptime ≥25%, ≥6 train months and pressure variance ≥1 bar². Hour-weighted regression versus J=0 on identical months.|生産時間加重。網羅率90%以上、稼働25%以上、訓練6か月以上、分散1 bar²以上。同月で J=0 と時間加重回帰を比較。|Pression pondérée par heures. Couverture ≥90 %, activité ≥25 %, ≥6 mois, variance ≥1 bar². Régression pondérée en heures face à J=0 sur les mêmes mois.")}</p>`;
  }
  const fieldUI=VolveFieldUI({l,id,f,button,select,table,cards,csv,file,source,begin,cancel,dispatch,status,fail,grid,getGrid:()=>sectorGrid});
+ const jointUI=JointUI({l,id,f,button,select,table,cards,csv,file,source,begin,cancel,dispatch,status,fail,grid,getGrid:()=>sectorGrid});
  function mount(){
    cancel();mode=tab();const isGrid=mode==="grid";
    const items=inputs.map(([k,label,min,max,step],i)=>`<label>${l(label)}${i>=5&&i<=7?" · Sm³/d":""}<input name="${k}" id="vf-${k}" type="number" required min="${min}" max="${max}" value="${p[k]}" step="${step??"any"}" title="${min} – ${max}"></label>`);
    root.innerHTML=`<div class="vf-tabs">${Object.entries(tabs).map(([k,v],i)=>`<a href="#${k}" ${mode===k?'aria-current="page"':""}>0${i+1}　${l(v)}</a>`).join("")}</div>
     <div class="vf-layout"><form class="svr-panel" id="vf-form">
-    ${["loop","wells"].includes(mode)?fieldUI.form(mode):mode==="sector"?sectorForm():isGrid?`<h3>Volve2OPM · METRIC</h3><p class="svr-note">108 × 100 × 63 · 13.7 MB</p>
+    ${mode==="joint"?jointUI.form():["loop","wells"].includes(mode)?fieldUI.form(mode):mode==="sector"?sectorForm():isGrid?`<h3>Volve2OPM · METRIC</h3><p class="svr-note">108 × 100 × 63 · 13.7 MB</p>
     <label>${l("本地文件 · 支持多选|Local files · multi-select|複数選択|Fichiers locaux")}<input type="file" multiple id="vf-file"></label>
     <p class="svr-note">GRDECL · SPECGRID / DIMENS + COORD + ZCORN · m<br>+ ACTNUM / PORO / PERMX<br>≤ 160 MiB · ≤ 1.5M cells</p>
     <p>${l("请选择几何和配套属性文件。支持重复值 n*v。仅解析文本，文件不上传。|Select geometry with optional property files. Text and n*v repeats only. Files stay local.|形状と物性を選択。テキスト・n*v 対応。端末内で処理。|Sélectionnez géométrie et propriétés. Texte et répétitions n*v. Traitement local.")}</p>`:
@@ -413,6 +416,7 @@
    function fieldOpen(){return mode==="plan"?"open":""}
    id("cancel").hidden=true;
    id("cancel").onclick=()=>{cancel();status(l("已取消|Cancelled|中止|Annulé"))};
+   if(mode==="joint"){jointUI.bind();return}
    if(["loop","wells"].includes(mode)){fieldUI.bind(mode);return}
    if(mode==="sector"){bindSector();return}
    if(isGrid){
