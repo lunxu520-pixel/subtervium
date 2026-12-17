@@ -52,7 +52,7 @@ globalThis.VolveSector=(()=>{
      check(da*db>0&&A>0,"Face geometry");
      const diff=sub(b.x,a.x);
      skew=Math.max(skew,Math.acos(Math.min(1,Math.abs(dot(diff,u))/Math.hypot(...diff)))*180/Math.PI);
-     edges.push({i,j,T:unit*A*(axis===2?p.kv:1)/(Math.abs(da)/a.kx+Math.abs(db)/b.kx)});
+     edges.push({i,j,left:(Math.abs(da)/a.kx)/(Math.abs(da)/a.kx+Math.abs(db)/b.kx),T:unit*A*(axis===2?p.kv:1)/(Math.abs(da)/a.kx+Math.abs(db)/b.kx)});
    }
    return {cells,edges,skew,pv:sum(cells.map(c=>c.pv)),inj:p.pattern?29:25,prod:p.pattern?45:49};
  }
@@ -106,9 +106,13 @@ globalThis.VolveSector=(()=>{
    const dt=Math.min(...cells.map((c,i)=>out[i] ? .12*c.pv/out[i]:Infinity));
    return {dt,dw,q,wc:fw[prod],pin:p.bhp+dp,pressure:h.map(x=>p.bhp+x*dp),residual};
  }
- function run(m,p,progress=()=>{},refine=1){
+ function run(m,p,progress=()=>{},refine=1,initial=null){
    validate(p);
    const sw=new Float64Array(m.cells.length).fill(.2),frames=[];
+   if(initial){
+     check(initial.length===sw.length&&initial.every(v=>v>=.2-1e-7&&v<=.8+1e-7),"Initial Sw");
+     sw.set(initial);
+   }
    let day=0,steps=0,oil=0,water=0,injected=0,error=0,residual=0,capDays=0;
    let f=flux(m,p,sw);
    for(let j=0;j<=24;j++){
@@ -123,7 +127,7 @@ globalThis.VolveSector=(()=>{
        }
        day+=dt;injected+=dt*f.q;oil+=dt*f.q*(1-f.wc);water+=dt*f.q*f.wc;
        if(f.pin<p.bhp+p.dPin-1e-8)capDays+=dt;
-       const stored=sum(m.cells.map((c,i)=>c.pv*(sw[i]-.2)));
+       const stored=sum(m.cells.map((c,i)=>c.pv*(sw[i]-(initial?initial[i]:.2))));
        error=Math.max(error,Math.abs(stored-oil)/m.pv,Math.abs(stored+water-injected)/m.pv);
        check(error<1e-7,"PV · "+error);
        residual=Math.max(residual,f.residual);f=flux(m,p,sw);

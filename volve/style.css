@@ -53,3 +53,20 @@
  #vf-block .vf-stamps div{display:flex;justify-content:space-between;gap:3px;flex-wrap:wrap}
  #vf-block .vf-stamps b{color:#58ddce}
 }
+
+#vf-form code{overflow-wrap:anywhere;white-space:normal;font-size:12px}
+#vf-out .vl-main{min-width:0}
+#vf-survey svg{display:block;width:100%;border-radius:6px;background:#0b192c;margin:12px 0}
+#vf-conn .svr-scroll{max-height:360px;overflow:auto}
+#vf-conn th{position:sticky;top:0;background:var(--bg)}
+.vl-dots{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0}
+.vl-dots i{width:10px;height:18px;border-radius:2px;background:#64748b}
+.vl-dots .vl-OPEN{background:#0e978d}
+#vf-plates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:12px 0;padding:16px;background:#0b192c;color:#dfeefb;border-radius:6px;font:13px var(--mono)}
+.vl-sheet{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin-top:10px}
+#vf-plates .vl-sheet button{min-width:0;width:100%;height:auto;min-height:0;aspect-ratio:1;padding:0;border:0 solid white;border-radius:1px;display:block;box-shadow:none;color:white;font-size:12px;text-shadow:0 1px 2px #000,0 0 4px #000}
+#vf-plates button:hover,#vf-plates button[aria-pressed=true],#vf-plates button:focus-visible{outline:2px solid white;outline-offset:-4px}
+#vf-plate,#vf-unit{font:13px var(--mono)}
+#vf-choice .svr-scroll{overflow-x:auto}
+@container(max-width:1020px){#vf-plates{gap:6px;padding:10px}}
+@container(max-width:565px){#vf-plates{grid-template-columns:minmax(0,300px);justify-content:center;gap:16px}}

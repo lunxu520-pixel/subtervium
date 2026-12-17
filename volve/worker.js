@@ -2,6 +2,9 @@
 onmessage=async({data})=>{
  const progress=v=>postMessage({pct:Math.min(99,Math.floor(100*v))});
  try{
+   if(data.kind==="loop"){
+     postMessage({loop:VolveLoop.run(data.mesh,data.p,progress)});return;
+   }
    if(data.kind==="fit"){
      const study=VolveStudy.run(data.p,t=>progress(.4*t));
      study.audit=VolveAudit.audit(study,data.p,t=>progress(.4+.6*t));

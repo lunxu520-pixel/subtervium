@@ -7,3 +7,14 @@ https://github.com/dabiged/Volve2OPM/blob/8c724cfca4ec44c0a95ed880d7473eefae0a53
 Data and modifications shared under CC BY-NC-SA 4.0
 https://creativecommons.org/licenses/by-nc-sa/4.0/
 Changes: retained MAPAXES, SPECGRID, COORD, ZCORN, ACTNUM, PORO and PERMX, removed comments and fault/deck operations, normalized whitespace, compressed and split data. Original blob IDs in manifest.js. Injection series extracted from the Equinor Volve Monthly Production Data workbook, F-4 and F-5, April 2014 to March 2016. Volumes used as reported. No endorsement, no warranty. Not for operations.Gauge diagnostics use daily AVG_DOWNHOLE_PRESSURE weighted by positive ON_STREAM_HRS for the five producers in the same workbook and period. Nonpositive pressure is excluded. No gap filling.
+
+Trajectory extract: Equinor Volve WITSML via Sky370 / DrillDash, demo, revision 98628ceaf84bfba22f93093161731e8011569249.
+https://github.com/Sky370/DrillDash/blob/98628ceaf84bfba22f93093161731e8011569249/demo/DATA-LICENSE.txt
+https://github.com/Sky370/DrillDash/blob/98628ceaf84bfba22f93093161731e8011569249/demo/store/Norway-Statoil-NO-15-9-F-1-C/3/trajectory.json
+Original MWD label retained. Station subset (MD, TVD, E, N, inclination, azimuth). Folder and internal bore labels disagree. No automatic tie to completions.
+Additional Volve2OPM derivatives: selected COMPDAT fields expanded to individual IJK entries and FAULTS ranges with explicit MULTFLT where present. These are simulation records only.
+CC BY-NC-SA 4.0 applies to these data and adaptations. No resale.
+
+Separate Utah FORGE dataset: McLennan et al. (2021), Utah FORGE: Well 16A(78)-32 Drilling Data, https://doi.org/10.15121/1776602, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ .
+Converted higher resolution station survey to metric MD/TVD/E/N. Perforated intervals and reported depths from Jones et al. (2023), Table 1, https://pangea.stanford.edu/ERE/db/GeoConf/papers/SGW/2023/Jones.pdf .
+The 16A records are independent of Volve and omitted from all oilfield calculations.
