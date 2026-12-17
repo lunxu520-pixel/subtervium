@@ -6,6 +6,7 @@ Interactive subsurface and energy engineering experiments in Chinese, English, J
 
 ## Research workbenches
 
+- [Validation lab](https://lunxu520-pixel.github.io/subtervium/en/research-bench.html) compares 3D two-phase flow, heterogeneous PINNs, a dissolved tracer pulse and cross-field forecasts against controls.
 - [Multi-well history matching](https://lunxu520-pixel.github.io/subtervium/en/ensemble-lab.html) compares production forecasts against a three-month baseline and uses a separate synthetic 3D case to evaluate infill locations under uncertainty.
 - [Reservoir studies](https://lunxu520-pixel.github.io/subtervium/en/research-studies.html) covers decline forecasts, oil–water simulation and continuous Bayesian inversion.
 - [3D studio](https://lunxu520-pixel.github.io/subtervium/en/studio-3d.html) supports geological modeling and pressure-response experiments.
