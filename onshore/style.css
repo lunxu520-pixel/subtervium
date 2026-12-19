@@ -38,3 +38,9 @@
 #land code{white-space:normal;overflow-wrap:anywhere;font-size:13px}
 @container (max-width:880px){#land .ld-main{grid-template-columns:100%}#land .ld-grid{grid-template-columns:repeat(3,1fr)}}
 @container (max-width:520px){#land .ld-grid,#ld-metrics{grid-template-columns:repeat(2,1fr)}#land svg{font-size:19px}#land #ld-curves svg{font-size:16px}#land form{padding:10px}#land .ld-links{font-size:13px}}
+
+/* Section labels sit over the drawing, independent of the application theme. */
+#land #ld-graphic svg g text{fill:#103751!important;font-weight:600}
+#land #ld-graphic svg>text{fill:#fff!important;font-weight:600}
+#land #ld-graphic svg>rect:last-of-type{fill:#654b38}
+#land #ld-result output{color:var(--ink)}
