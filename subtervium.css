@@ -95,3 +95,15 @@ body[data-desk] #sv .sv-title h2{margin:0}
 body[data-desk] .studyHero a.sv-path{display:inline-block;color:var(--link);font:600 13px/1.4 var(--ui);margin-bottom:6px}
 body[data-desk] #sv .sv-probe{min-height:20px;color:#c9ddef;font:12px/1.5 var(--mono);margin-top:5px;text-align:center}
 @media(max-width:350px){body[data-desk] #ds-top .ds-brand{font-size:14px;padding-inline:0;min-width:74px;flex-shrink:0}}
+
+#sv .sv-trails{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;margin-top:16px;background:var(--card)}
+#sv .sv-trails a{padding:15px 18px;color:var(--ink);text-decoration:none;min-width:0;overflow-wrap:anywhere}
+#sv .sv-trails a+a{border-inline-start:1px solid var(--line)}
+#sv .sv-trails small{display:block;color:var(--link);font-size:13px;line-height:1.5;margin-bottom:6px;font-variant-numeric:tabular-nums}
+#sv .sv-trails b{font-size:15px;line-height:1.5}
+#sv .sv-trails a:hover b{color:var(--link)}
+@container(max-width:865px){#sv .sv-trails{grid-template-columns:repeat(2,minmax(0,1fr))}#sv .sv-trails a:nth-child(3){border:0}#sv .sv-trails a:nth-child(n+3){border-top:1px solid var(--line)}}
+@container(max-width:425px){#sv .sv-trails a{padding:10px}#sv .sv-trails b{font-size:13px}}
+#ds-home .sv-sea{border-top:1px solid var(--line);padding-block:12px;margin-top:14px}
+#ds-home .sv-sea summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--muted);padding-block:8px}
+#ds-side .sv-sea details{margin-left:8px}

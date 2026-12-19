@@ -4,7 +4,7 @@
  const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll('"',"&quot;"),body=document.body,html=document.documentElement;
  const get=(k,d=[])=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
  const icon=i=>`<svg class="ds-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="${typeof i==="number"?paths[i]:i}"/></svg>`;
- const title=p=>sections.find(s=>s[2]===p)?.[+en]||(p.startsWith("engineering.html#")&&entries["labs/engineering-"+p.split("#")[1]+".html"])||entries[p]||entries[p.split("#")[0]]||p;
+ const title=p=>p==="onshore.html"?({zh:"低渗油藏井距",en:"Well spacing",ja:"坑井間隔",fr:"Espacement des puits"})[document.documentElement.lang.slice(0,2)]:sections.find(s=>s[2]===p)?.[+en]||(p.startsWith("engineering.html#")&&entries["labs/engineering-"+p.split("#")[1]+".html"])||entries[p]||entries[p.split("#")[0]]||p;
  const ew=$("#ew-name"),home=$("#ds-home"),tool=body.dataset.tool,here=page+location.hash;
  const link=(p,n=title(p),i)=>`<a href="${up+esc(p)}" ${page+location.hash===p?'aria-current="page"':""}>${i==null?"":icon(i)}<span>${esc(n)}</span></a>`;
  const valid=p=>typeof p==="string"&&Object.hasOwn(entries,p.split(/[?#]/)[0]);
@@ -24,7 +24,10 @@
  }
  function renderMenu(){
    const where=activeRoute();
-   return sections.map((s,i)=>`<details ${where?.section===s?"open":""}><summary>${icon(i)}<span>${esc(s[+en])}</span></summary>${navigation[i].map((row,j)=>`<details class="ds-task" data-branch="${i}/${j}" ${where?.task===row?"open":""}><summary>${esc(row[+en])}</summary>${where?.task===row?row[2].map(p=>link(p,title(p))).join(""):""}</details>`).join("")}</details>`).join("");
+   const branch=i=>{const s=sections[i];return `<details ${where?.section===s?"open":""}><summary>${icon(i)}<span>${esc(s[+en])}</span></summary>${navigation[i].map((row,j)=>`<details class="ds-task" data-branch="${i}/${j}" ${where?.task===row?"open":""}><summary>${esc(row[+en])}</summary>${where?.task===row?row[2].map(p=>link(p,title(p))).join(""):""}</details>`).join("")}</details>`};
+   if(!PetroDesk.main)return sections.map((_,i)=>branch(i)).join("");
+   const secondary=PetroDesk.marine;
+   return PetroDesk.main.map(branch).join("")+`<details class="sv-sea" ${secondary.some(i=>sections[i]===where?.section)?"open":""}><summary>${icon(6)}<span>${t("海上油气专题","Offshore collection")}</span></summary>${secondary.map(branch).join("")}</details>`;
  }
  function breadcrumb(){
    const where=activeRoute();
@@ -38,7 +41,7 @@
  <button id="ds-find">${icon("M18 10a8 8 0 11-16 0 8 8 0 1116 0M16 16l6 6")}<span>${t("搜索工具与模块","Search modules")}　<kbd>Ctrl K</kbd></span></button><a id="ds-project" href="${up}engineering.html${!ew&&draftProject?.name?"?draft=1":!ew&&versions[0]?"?revision="+encodeURIComponent(versions[0].saved):""}">${icon(15)}<span>${esc(primary)}</span></a>
  <span class="ds-local">● ${t("本地计算","Local")}</span><select id="ds-lang" data-no-i18n aria-label="${languageNames[locale]} · Language">${Object.entries(languageNames).map(([code,name])=>`<option value="${code}" lang="${code}" ${code===locale?"selected":""}>${name}</option>`).join("")}</select>
  ${button("theme",t("切换主题","Theme"),"M21 14A9 9 0 1110 3a8 8 0 0011 11Z")}${button("star",t("收藏本页","Bookmark"),"M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z")}${button("toggle",t("属性与理论","Inspector"),"M2 4h20v16H2zM14 4v16")}</div>
- <div id="ds-side"><div>${link("index.html",t("总览","Dashboard"),14)}${link("engineering.html",t("工程项目","Workspace"),15)}${link("research-workspace.html","Subtervium Discovery",1)}${link("advanced.html",t("高级研究中心","Research lab"),1)}</div><div id="ds-tree"></div>
+ <div id="ds-side"><div>${link("index.html",t("总览","Dashboard"),14)}${entries["onshore.html"]?link("onshore.html",title("onshore.html"),2):""}${link("engineering.html",t("工程项目","Workspace"),15)}${link("research-workspace.html","Subtervium Discovery",1)}${link("advanced.html",t("高级研究中心","Research lab"),1)}</div><div id="ds-tree"></div>
  <details ${ew?"":"open"}><summary>${t("专业模块","DISCIPLINES")}</summary><div id="ds-modnav">${renderMenu()}</div></details>
  <details><summary>☆　${t("我的收藏","Bookmarks")}</summary><div id="ds-stars"></div></details><details><summary>↺　${t("最近访问","Recent")}</summary>${list(recent)}</details>
  <details><summary>⚙　${t("系统设置","Settings")}</summary><button id="ds-night">${t("明暗主题切换","Toggle theme")}</button><p>Ctrl K · ${t("全局搜索","Search")}<br>Esc · ${t("关闭面板","Dismiss")}</p><details class="ds-quant"><summary>QuantPilot</summary><p>${t("独立量化研究应用。进入源码包的 QuantPilot 目录，运行","Independent research app. In the QuantPilot source directory run")}</p><code>python -m streamlit run app.py</code><a href="http://localhost:8501/" target="_blank" rel="noopener">${t("打开本机回测台","Open local backtester")} ↗</a></details></details><details><summary>${t("原页面导航","Page links")}</summary><div id="ds-old"></div></details></div>

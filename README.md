@@ -1,11 +1,13 @@
 # Subtervium
 
-Interactive subsurface and energy engineering experiments in Chinese, English, Japanese and French.
+Onshore petroleum and subsurface resources experiments in Chinese, English, Japanese and French.
 
 [中文](https://lunxu520-pixel.github.io/subtervium/) · [English](https://lunxu520-pixel.github.io/subtervium/en/) · [日本語](https://lunxu520-pixel.github.io/subtervium/ja/) · [Français](https://lunxu520-pixel.github.io/subtervium/fr/)
 
 ## Research workbenches
 
+- [Onshore development](https://lunxu520-pixel.github.io/subtervium/en/onshore.html) screens well spacing, breakthrough and production per hectare in a synthetic low-permeability reservoir. Offshore studies remain accessible in the offshore collection.
+- [Advanced numerical experiments](https://lunxu520-pixel.github.io/subtervium/en/frontier.html) covers adaptive waterflood transport, 3D saturation PINN, gravity-driven CO₂ and brine flow, and a rolling field study with an English research draft.
 - [Validation lab](https://lunxu520-pixel.github.io/subtervium/en/research-bench.html) compares 3D two-phase flow, heterogeneous PINNs, a dissolved tracer pulse and cross-field forecasts against controls.
 - [Multi-well history matching](https://lunxu520-pixel.github.io/subtervium/en/ensemble-lab.html) compares production forecasts against a three-month baseline and uses a separate synthetic 3D case to evaluate infill locations under uncertainty.
 - [Reservoir studies](https://lunxu520-pixel.github.io/subtervium/en/research-studies.html) covers decline forecasts, oil–water simulation and continuous Bayesian inversion.
@@ -16,6 +18,8 @@ Interactive subsurface and energy engineering experiments in Chinese, English, J
 This repository contains the static site. Serve its root with `python -m http.server 8000 --bind 127.0.0.1` and open http://127.0.0.1:8000/. A separate local Streamlit app is outside this deployment.
 
 ## Data and scope
+
+The default forecast experiment uses state-level monthly crude production in thousand barrels for [North Dakota](https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?f=m&n=pet&s=mcrfpnd1), [Colorado](https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?f=m&n=pet&s=mcrfpco1) and [Wyoming](https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?f=m&n=pet&s=mcrfpwy1), 2015–2024. These figures aggregate production across each state.
 
 The Volve teaching extract includes monthly oil, water and on-stream hours for five wells from April 2014 to April 2016. Source: [Equinor Volve](https://www.equinor.com/energy/volve-data-sharing), Equinor and the former Volve licence partners, ExxonMobil, Bayerngas and NPD. [Data extract terms · CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Monthly volumes are converted to calendar-day rates. The three-field history study uses [FactPages monthly production](https://factpages.sodir.no/en/field/tableview/production/saleable/monthly) under NLOD 2.0. Other dataset credits and assumptions appear in the respective labs.
 
