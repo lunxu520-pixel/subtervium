@@ -6,6 +6,7 @@ Onshore petroleum and subsurface resources experiments in Chinese, English, Japa
 
 ## Research workbenches
 
+- [Onshore resources lab](https://lunxu520-pixel.github.io/subtervium/en/resource-oil.html) compares fracture interference, shut-in, tight and shale gas, hydrogen storage, geothermal heat recovery and seismic inversion. All seven experiments use synthetic inputs and local solvers.
 - [Onshore development](https://lunxu520-pixel.github.io/subtervium/en/onshore.html) screens well spacing, breakthrough and production per hectare in a synthetic low-permeability reservoir. Offshore studies remain accessible in the offshore collection.
 - [Advanced numerical experiments](https://lunxu520-pixel.github.io/subtervium/en/frontier.html) covers adaptive waterflood transport, 3D saturation PINN, gravity-driven CO₂ and brine flow, and a rolling field study with an English research draft.
 - [Validation lab](https://lunxu520-pixel.github.io/subtervium/en/research-bench.html) compares 3D two-phase flow, heterogeneous PINNs, a dissolved tracer pulse and cross-field forecasts against controls.
