@@ -6,6 +6,8 @@ Onshore petroleum and subsurface resources experiments in Chinese, English, Japa
 
 ## Research workbenches
 
+- [Fracture network](https://lunxu520-pixel.github.io/subtervium/en/strata-dfn.html), [dual-porosity shale](https://lunxu520-pixel.github.io/subtervium/en/strata-multiscale.html), [hydrogen transport](https://lunxu520-pixel.github.io/subtervium/en/strata-mixture.html) and [geothermal THM](https://lunxu520-pixel.github.io/subtervium/en/strata-thm.html) are synthetic numerical studies.
+- [Field inversion](https://lunxu520-pixel.github.io/subtervium/en/strata-field.html) uses annual oil production and well counts from [El Dorado](https://chasm.kgs.ku.edu/ords/oil.ogf4.IDProdQuery?FieldNumber=1000146901) and [Bemis-Shutts](https://chasm.kgs.ku.edu/ords/oil.ogf4.IDProdQuery?FieldNumber=1000147775), 1996–2025, source through August 2026. The [snapshot](strata/fields.csv) excludes the partial 2026 year. Predictions are model results.
 - [Onshore resources lab](https://lunxu520-pixel.github.io/subtervium/en/resource-oil.html) compares fracture interference, shut-in, tight and shale gas, hydrogen storage, geothermal heat recovery and seismic inversion. All seven experiments use synthetic inputs and local solvers.
 - [Onshore development](https://lunxu520-pixel.github.io/subtervium/en/onshore.html) screens well spacing, breakthrough and production per hectare in a synthetic low-permeability reservoir. Offshore studies remain accessible in the offshore collection.
 - [Advanced numerical experiments](https://lunxu520-pixel.github.io/subtervium/en/frontier.html) covers adaptive waterflood transport, 3D saturation PINN, gravity-driven CO₂ and brine flow, and a rolling field study with an English research draft.

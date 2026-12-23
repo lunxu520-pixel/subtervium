@@ -1,0 +1,33 @@
+#rs .rs-fields label.rs-choice{display:flex;flex-direction:column;align-items:stretch}
+#rs .rs-choice select{width:100%}
+#rs .st-record,#rs .st-audit,#rs .st-field{font-size:13px;margin:14px 0;padding:12px;background:var(--bg);border-radius:6px}
+#rs .st-record b{font-weight:600;color:var(--link);padding:4px 6px;background:var(--soft);border:1px solid var(--line)}
+#rs .st-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:8px;margin:10px 0;font-size:13px;color:var(--muted)}
+#rs .st-checks>div{background:var(--card);padding:8px 10px;border-radius:4px;border:1px solid var(--line)}
+#rs .st-checks b{display:block;font:600 14px/1.6 var(--mono);color:var(--ink)}
+#rs .st-field select{width:auto;font-size:13px}
+#rs .st-matrix{display:grid;grid-template-columns:40px 1fr;gap:6px;margin-top:10px}
+#rs .st-canvas{position:relative;overflow:hidden;border-radius:3px}
+#rs #st-map{width:100%;height:clamp(126px,20cqw,230px);display:block;cursor:crosshair;touch-action:pan-y}
+#rs #st-h,#rs #st-v{background:#fff;box-shadow:0 0 0 1px #0c203976;display:block;position:absolute;pointer-events:none;opacity:.95}
+#rs #st-h{width:100%;height:1px;left:0;transform:translateY(-.5px)}
+#rs #st-v{height:100%;width:1px;top:0}
+#rs .st-matrix>div:first-child{display:flex;flex-direction:column;justify-content:space-between;text-align:right}
+#rs .st-x,#rs .st-bar,#rs .st-matrix{font:12px/1.5 var(--mono),var(--ui);color:var(--muted)}
+#rs .st-x{margin:4px 0 8px 46px}
+#rs .st-bar{display:flex;gap:10px;align-items:center;justify-content:center}
+#rs .st-bar i{width:min(200px,40%);height:8px;background:linear-gradient(90deg,#1a2d5c,#1f69ad,#12a6b1,#7edcc1,#edfadc);border:1px solid var(--line)}
+#rs .st-current{padding-top:8px;margin-top:8px;border-top:1px solid var(--line)}
+#rs #st-read{font:600 13px/1.6 var(--mono);color:var(--ink)}
+#rs #st-cell{width:clamp(130px,28%,255px)}
+#rs #rs-spatial input[type=checkbox]{min-height:0;width:16px;height:16px;accent-color:var(--link)}
+@container(max-width:480px){
+ #rs .st-field select{max-width:calc(100% - 84px)}
+ #rs .st-field .rs-row>div{width:100%}
+ #rs #st-cell{width:100%}
+ #rs .st-matrix{grid-template-columns:28px minmax(0,1fr)}
+ #rs .st-x{margin-left:34px}
+ #rs #rs-spatial .st-field{padding:8px}
+}
+#rs #st-scores{margin-top:12px}
+#rs #st-scores td:first-child{font-family:var(--ui)}

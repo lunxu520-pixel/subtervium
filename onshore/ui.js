@@ -17,6 +17,8 @@
    ["days","生产期|Horizon|生産期間|Durée","T","d"]
  ];
  const links=[
+   ["strata-dfn.html","三维裂缝|3D fractures|三次元亀裂|Fractures 3D"],
+   ["strata-field.html","真实油田反演|Field inversion|実績逆解析|Inversion sur site"],
    ["resource-oil.html","非常规油气|Unconventional|非在来型資源|Non conventionnel"],
    ["rd-shale.html","页岩水平井|Shale wells|シェール坑井|Puits de schiste"],
    ["tools/gas-material-balance.html","气藏物质平衡|Gas balance|ガス層物質収支|Bilan gaz"],

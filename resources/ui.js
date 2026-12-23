@@ -6,21 +6,22 @@
  const lang=["zh","en","ja","fr"].indexOf(document.documentElement.lang.slice(0,2));
  const t=s=>s.split("|")[lang]||s.split("|")[0],q=s=>root.querySelector(s);
  const n=(x,d=5)=>!x||(id==="oil"&&Math.abs(x)<1e-10)?"0":Math.abs(x)<.001||Math.abs(x)>=1e6?x.toExponential(d-2):String(+x.toPrecision(d));
- const synth=t("教学合成数据|Synthetic study|合成教材データ|Données synthétiques");
+ const advanced=root.hasAttribute("data-strata"),observed=id==="field";
+ const synth=observed?t("公开年产量与模型拟合|Public records and model fits|公開年産量とモデル推定|Données publiques et ajustements"):t("教学合成数据|Synthetic study|合成教材データ|Données synthétiques");
  const base=t("基准|Baseline|基準|Référence"),input=t("实验参数|Inputs|実験条件|Paramètres");
  const table=t("数值表|Samples|数値表|Échantillons"),unit=(label,u)=>t(label)+(u&&u!=="–"?" / "+u:"");
  const ctrl=(key,text)=>`<button type="button" id="rs-${key}">${t(text)}</button>`;
- root.innerHTML=`<div class="rs-tabs">${Object.entries(ResourceGuide).map(([k,o])=>`<a ${k===id?'aria-current="page"':""} href="resource-${k}.html">${t(o.label)}</a>`).join("")}</div>
- <div class="rs-row rs-info"><span>${synth} · ${t("浏览器本地计算|Local computation|ブラウザ内で計算|Calcul local")}</span><span id="rs-status" role="status"></span></div>
+ root.innerHTML=`<div class="rs-tabs">${Object.entries(ResourceGuide).map(([k,o])=>`<a ${k===id?'aria-current="page"':""} href="${advanced?"strata":"resource"}-${k}.html">${t(o.label)}</a>`).join("")}</div>
+ <div class="rs-row rs-info"><span><a href="${advanced?"resource-oil.html":"strata-dfn.html"}">${advanced?t("基础实验|Benchmarks|基礎実験|Études simples"):t("进阶实验|Advanced studies|発展実験|Études avancées")} ↗</a>　${synth} · ${t("浏览器本地计算|Local computation|ブラウザ内で計算|Calcul local")}</span><span id="rs-status" role="status"></span></div>
  <div class="rs-shell"><form id="rs-inputs" novalidate>
  <div class="rs-row"><h3>${input}</h3><button type="reset">${t("恢复示例|Reset|初期化|Réinitialiser")}</button></div>
- <div class="rs-fields">${fields[id].map(([k,v,lo,hi,step,u],i)=>`<label><span>${unit(g.params[i],u)}</span>
+ <div class="rs-fields">${fields[id].map(([k,v,lo,hi,step,u],i)=>g.choices?.[k]?`<label class="rs-choice"><span>${t(g.params[i])}</span><select name="${k}">${g.choices[k].map((label,j)=>`<option value="${j}" ${v===j?"selected":""}>${t(label)}</option>`).join("")}</select></label>`:`<label><span>${unit(g.params[i],u)}</span>
  <input type="number" name="${k}" required min="${lo}" max="${hi}" value="${v}" step="${step}" title="${lo} … ${hi} ${u}"><small>${lo} … ${hi}</small></label>`).join("")}</div>
  <p id="rs-error" role="alert"></p>
  <div class="rs-row">${ctrl("pin","固定当前方案|Pin baseline|基準に固定|Fixer la référence")}${ctrl("unpin","清除|Clear|解除|Effacer")}</div>
  <div id="rs-changes"></div></form>
  <section id="rs-out" hidden>
- <div id="rs-metrics"></div>
+ <div id="rs-metrics"></div><div id="rs-spatial"></div>
  <div class="rs-row rs-controls"><select id="rs-view" aria-label="${t("图表|Chart|グラフ|Graphique")}">${g.views.map(([title],i)=>`<option value="${i}">${t(title)}</option>`).join("")}</select>
  <div>${ctrl("csv","CSV")} ${ctrl("json","JSON")} ${ctrl("svg","SVG")}</div></div>
  <div id="rs-plot"></div>
@@ -34,7 +35,7 @@
  <div class="rs-row"><div>${g.refs.map(([title,url])=>`<a href="${url}" target="_blank" rel="noopener">${title} ↗</a>`).join(" · ")}</div><small>SHA-256 · ${revision.slice(0,12)}</small></div></section>`;
  const form=q("form"),out=q("#rs-out"),plot=q("#rs-plot"),step=q("#rs-step"),view=q("#rs-view");
  const pin=q("#rs-pin"),clear=q("#rs-unpin"),error=q("#rs-error"),status=q("#rs-status");
- let current,baseline,worker,timer,drawState;
+ let current,baseline,worker,timer,drawState,extra;
  const colors=["var(--link)","var(--good)","var(--purple)","var(--muted)","var(--ink)"];
  const curved=(rows,j,X,Y)=>rows.map(r=>X(r[0]).toFixed(2)+","+Y(r[j]).toFixed(2)).join(" ");
  // The baseline uses its own physical abscissa. No interpolation outside sampled data.
@@ -42,7 +43,7 @@
    if(!current)return;
    const {rows}=current.result,[title,u,...ys]=g.views[view.value];
    const lines=ys.map((j,i)=>({j,rows,color:colors[i],label:t(g.cols[j-1])}));
-   const primary=id==="inverse"?1:id==="tight"&&ys.length===3?2:id==="shale"&&view.value==="0"?1:0;
+   const primary=observed&&ys.length===3?1:id==="inverse"?1:id==="tight"&&ys.length===3?2:id==="shale"&&view.value==="0"?1:0;
    if(baseline)lines.push({j:ys[primary],rows:baseline.result.rows,color:colors[4],label:base+" · "+lines[primary].label,alt:true});
    const xs=lines.flatMap(l=>l.rows.map(r=>r[0])),vs=lines.flatMap(l=>l.rows.map(r=>r[l.j]));
    const xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...vs),ymax=Math.max(...vs);
@@ -60,10 +61,11 @@
    const tickDigits=Math.min(10,Math.max(4,Math.ceil(Math.log10(Math.max(Math.abs(lo),Math.abs(hi))/(hi-lo)))+2));
    plot.innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">
     <text x="6" y="16">${label}</text>
+    ${observed?`<rect x="${X(current.result.lastTrain+.5)}" y="${top}" width="${right-X(current.result.lastTrain+.5)}" height="${bottom-top}" fill="var(--soft)"/><path d="M${X(current.result.lastTrain+.5)} ${top} V${bottom}" stroke="var(--link)" stroke-dasharray="3 4"/>`:""}
     ${ticks(last-first,f=>{const y=(first+Math.round((last-first)*f))*grid;return `<path d="M${left} ${Y(y)}H${right}" stroke="var(--line)"/><text x="${left-8}" y="${Y(y)+4}" text-anchor="end">${n(y,tickDigits)}</text>`})}
-    ${ticks(w<430?3:5,f=>{const x=xmin+(xmax-xmin)*f;return `<text x="${X(x)}" y="${bottom+19}" text-anchor="${f===1?"end":"middle"}">${n(x,4)}</text>`})}
+    ${ticks(id==="dfn"?Math.min(w<430?3:5,xmax-xmin):w<430?3:5,f=>{const x=xmin+((observed||id==="dfn")?Math.round((xmax-xmin)*f):(xmax-xmin)*f);return `<text x="${X(x)}" y="${bottom+19}" text-anchor="${f===1?"end":"middle"}">${n(x,4)}</text>`})}
     <text x="${(left+right)/2}" y="${h-5}" text-anchor="middle">${xLabel}</text>
-    ${lines.map(l=>`<polyline fill="none" stroke="${l.color}" stroke-width="2" ${l.alt?'stroke-dasharray="5 4"':""} points="${curved(l.rows,l.j,X,Y)}"/>`).join("")}
+    ${lines.map(l=>`<polyline fill="none" stroke="${l.color}" stroke-width="2" ${l.alt?'stroke-dasharray="5 4"':observed&&l.j===3?'stroke-dasharray="2 5"':""} points="${curved(l.rows,l.j,X,Y)}"/>`).join("")}
     <g id="rs-cursor"></g></svg>`;
    drawState={lines,top,bottom,X,Y,u,left,right,w,h,xmin,xmax};
    read();
@@ -72,14 +74,14 @@
    if(!current||!drawState)return;
    const {lines,top,bottom,X,Y,u}=drawState,i=+step.value,row=current.result.rows[i],x=row[0];
    let dots=`<path d="M${X(x)} ${top}V${bottom}" stroke="var(--muted)" stroke-dasharray="3 4"/>`;
-   let html=`<b>${t(g.x[0])} ${n(x)} ${g.x[1]}</b>`;
+   let html=`<b>${t(g.x[0])} ${n(x)} ${g.x[1]==="–"?"":g.x[1]}</b>`;
    for(const l of lines){
      const val=l.alt?l.rows.find(r=>r[0]===x)?.[l.j]:row[l.j];
      if(val!=null)dots+=`<circle cx="${X(x)}" cy="${Y(val)}" r="3.5" fill="${l.color}"/>`;
-     html+=`<span style="--c:${l.color}" class="${l.alt?"rs-dashed":""}">${l.label} <b>${val==null?"—":n(val)+(u==="–"?"":" "+u)}</b></span>`;
+     html+=`<span style="--c:${l.color}" class="${l.alt?"rs-dashed":""}">${l.label} <b>${val==null?"—":(observed&&l.j===1?String(val):n(val,observed?7:5))+(u==="–"?"":" "+u)}</b></span>`;
    }
    q("#rs-cursor").innerHTML=dots;q("#rs-values").innerHTML=html;
-   profile(i,row);
+   if(extra)extra.show(i);else if(!advanced)profile(i,row);
  }
  plot.onpointermove=plot.onpointerdown=e=>{
    if(!current||!drawState)return;
@@ -126,11 +128,13 @@
  q("#rs-table").ontoggle=dataTable;
  function compare(){
    clear.disabled=!baseline;
-   const changes=baseline?fields[id].map(([k,,,,,u],i)=>current.v[k]===baseline.v[k]?"":`<div>${t(g.params[i])} · ${baseline.v[k]} → ${current.v[k]} ${u}</div>`).join(""):"";
+   const changes=baseline?fields[id].map(([k,,,,,u],i)=>current.v[k]===baseline.v[k]?"":`<div>${t(g.params[i])} · ${g.choices?.[k]?t(g.choices[k][baseline.v[k]]):baseline.v[k]} → ${g.choices?.[k]?t(g.choices[k][current.v[k]]):current.v[k]} ${u}</div>`).join(""):"";
    q("#rs-changes").innerHTML=baseline?`<b>${base} · Δ</b>${changes||" 0"}`:"";
    q("#rs-metrics").innerHTML=g.metrics.map(([label,u],i)=>{
+     if(observed&&i===0&&current.v.basis)u="bbl/(well·yr)";
+     const compatible=!observed||!baseline||!(i===0&&current.v.basis!==baseline.v.basis||i===3&&current.v.hold!==baseline.v.hold);
      const value=current.result.metrics[i],delta=baseline?value-baseline.result.metrics[i]:0;
-     return `<div><span>${t(label)}</span><strong>${n(value,6)} <small>${u==="–"?"":u}</small></strong>${baseline?`<small>Δ ${delta>0?"+":""}${n(delta)} ${u==="%"?"pp":u==="–"?"":u}</small>`:""}</div>`;
+     return `<div><span>${t(label)}</span><strong>${n(value,6)} <small>${u==="–"?"":u}</small></strong>${baseline&&compatible?`<small>Δ ${delta>0?"+":""}${n(delta)} ${u==="%"?"pp":u==="–"?"":u}</small>`:""}</div>`;
    }).join("");
    chart();
  }
@@ -140,11 +144,15 @@
    if(!current)return;
    const a=document.createElement("a");
    a.href=URL.createObjectURL(new Blob([s],{type}));
-   a.download="subtervium-synthetic-"+id+"."+ext;a.click();
+   a.download="subtervium-"+(observed?current.result.source.number+"-":"synthetic-")+id+"."+ext;a.click();
    setTimeout(()=>URL.revokeObjectURL(a.href),5000);
  }
  q("#rs-json").onclick=()=>download("json",JSON.stringify({...current,baseline},null,2),"application/json");
- q("#rs-csv").onclick=()=>download("csv",[current.result.columns,...current.result.rows].map(r=>r.join(",")).join("\r\n"),"text/csv;charset=utf-8");
+ q("#rs-csv").onclick=()=>{
+   const {columns,rows,source}=current.result;
+   const data=observed?[["field_number","fit_basis",...columns],...rows.map(r=>[source.number,current.v.basis?"per_well":"whole_field",...r])]:[columns,...rows];
+   download("csv",data.map(r=>r.join(",")).join("\r\n"),"text/csv;charset=utf-8");
+ };
  q("#rs-svg").onclick=()=>{
    const {w,h,lines}=drawState,svg=q("#rs-plot svg").cloneNode(true),height=h+48+lines.length*22;
    svg.querySelector("g").remove();
@@ -152,19 +160,24 @@
    svg.setAttribute("width",w);svg.setAttribute("height",height);
    svg.insertAdjacentHTML("beforeend",lines.map((l,i)=>`<path d="M12 ${h+20+i*22}h24" stroke="${l.color}" stroke-width="2" ${l.alt?'stroke-dasharray="5 4"':""}/><text x="44" y="${h+24+i*22}">${l.label}</text>`).join("")+`<text x="12" y="${height-10}">${synth} · ${id} · ${revision.slice(0,8)}</text>`);
    svg.insertAdjacentHTML("afterbegin",'<rect width="100%" height="100%" fill="var(--card)"/>');
-   svg.setAttribute("font-size","12");svg.setAttribute("font-family","sans-serif");svg.setAttribute("fill","var(--ink)");
+   svg.setAttribute("font-size","12");
+   if(observed){
+     const caption=svg.lastElementChild;
+     caption.textContent=current.result.source.name+" · "+current.v.start+"–2025 · Arps · "+revision.slice(0,8);
+     caption.setAttribute("font-size","11");
+   }svg.setAttribute("font-family","sans-serif");svg.setAttribute("fill","var(--ink)");
    const css=getComputedStyle(root);
    download("svg",svg.outerHTML.replace(/var\((--\w+)\)/g,(_,v)=>css.getPropertyValue(v).trim()),"image/svg+xml");
  };
  function refresh(delay=0){
    clearTimeout(timer);worker?.terminate();worker=null;
-   current=null;drawState=null;out.hidden=true;
+   extra?.stop();extra=null;current=null;drawState=null;out.hidden=true;
    pin.disabled=clear.disabled=true;error.textContent=status.textContent=q("#rs-changes").textContent="";
    const v={};
    for(const [k,,lo,hi] of fields[id]){
-     const el=form.elements[k];el.removeAttribute("aria-invalid");
-     v[k]=el.valueAsNumber;
-     if(!Number.isFinite(v[k])||v[k]<lo||v[k]>hi||((id==="inverse"||k==="cycles")&&!Number.isInteger(v[k]))){
+     const el=form.elements.namedItem(k);el.removeAttribute("aria-invalid");
+     v[k]=g.choices?.[k]?Number(el.value):el.valueAsNumber;
+     if(!Number.isFinite(v[k])||v[k]<lo||v[k]>hi||((id==="inverse"||k==="cycles"||g.integers?.includes(k))&&!Number.isInteger(v[k]))){
        el.setAttribute("aria-invalid","true");
        error.textContent=t("请检查参数范围|Check input ranges|入力範囲を確認|Vérifier les limites");
      }
@@ -190,11 +203,12 @@
          if(w!==worker)return;
          stop(error||"");if(error)return;
          status.textContent=t("计算完成|Computed|計算完了|Calcul terminé")+" · "+Math.round(performance.now()-start)+" ms";
-         current={id,v,revision,synthetic:true,result};out.hidden=false;pin.disabled=false;
-         step.max=result.rows.length-1;step.value=id==="egs"&&result.reached
+         current={id,v,revision,synthetic:!observed,result};out.hidden=false;pin.disabled=false;
+         step.max=result.rows.length-1;step.value=id==="mixture"?Math.floor(+step.max*.45):id==="egs"&&result.reached
            ?result.rows.reduce((j,row,i)=>Math.abs(row[0]-result.metrics[2])<Math.abs(result.rows[j][0]-result.metrics[2])?i:j,0)
            :Math.round(+step.max*(id==="oil" ? .125 : id==="inverse" ? .5 : 1));
          q("#rs-diagnostic").innerHTML=diagnostics(result);
+         if(advanced)extra=StrataView.mount({id,r:result,v,t,n,tab,step,read,q});
          compare();dataTable();
        };
        w.postMessage({id,v});
