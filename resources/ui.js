@@ -7,14 +7,15 @@
  const t=s=>s.split("|")[lang]||s.split("|")[0],q=s=>root.querySelector(s);
  const n=(x,d=5)=>!x||(id==="oil"&&Math.abs(x)<1e-10)?"0":Math.abs(x)<.001||Math.abs(x)>=1e6?x.toExponential(d-2):String(+x.toPrecision(d));
  const advanced=root.hasAttribute("data-strata"),observed=id==="field";
- const deep=root.hasAttribute("data-deep"),logs=id==="logs",fit=id==="gasfit";
+ const core=root.hasAttribute("data-core"),gas=id==="gas";
+ const deep=core||root.hasAttribute("data-deep"),logs=id==="logs"||id==="neural",fit=id==="gasfit";
  const local=t("本地 CSV · 未核验|Local CSV · unverified|ローカル CSV・未検証|CSV local · non vérifié");
- const synth=logs?t("公开实测 · 堪萨斯七井|Public logs · 7 Kansas wells|公開検層・カンザス7坑井|Diagraphies publiques · 7 puits"):observed?t("公开年产量与模型拟合|Public records and model fits|公開年産量とモデル推定|Données publiques et ajustements"):t("教学合成数据|Synthetic study|合成教材データ|Données synthétiques");
+ const synth=gas?t("气田实测月报与模型估算|Reported gas and estimates|実測月報と推定|Relevés de gaz et estimations"):logs?t("公开实测 · 堪萨斯七井|Public logs · 7 Kansas wells|公開検層・カンザス7坑井|Diagraphies publiques · 7 puits"):observed?t("公开年产量与模型拟合|Public records and model fits|公開年産量とモデル推定|Données publiques et ajustements"):t("教学合成数据|Synthetic study|合成教材データ|Données synthétiques");
  const base=t("基准|Baseline|基準|Référence"),input=t("实验参数|Inputs|実験条件|Paramètres");
  const table=t("数值表|Samples|数値表|Échantillons"),unit=(label,u)=>t(label)+(u&&u!=="–"?" / "+u:"");
  const ctrl=(key,text)=>`<button type="button" id="rs-${key}">${t(text)}</button>`;
- root.innerHTML=`<div class="rs-tabs">${Object.entries(ResourceGuide).map(([k,o])=>`<a ${k===id?'aria-current="page"':""} href="${deep?"deep":advanced?"strata":"resource"}-${k}.html">${t(o.label)}</a>`).join("")}</div>
- <div class="rs-row rs-info"><span><a href="${deep?"strata-dfn.html":advanced?"resource-oil.html":"strata-dfn.html"}">${advanced?t("基础实验|Benchmarks|基礎実験|Études simples"):t("进阶实验|Advanced studies|発展実験|Études avancées")} ↗</a>${deep?"":`　<a href="deep-coupled.html">${t("耦合与验证|Coupling & validation|連成と検証|Couplage et validation")} ↗</a>`}　<span id="rs-source">${synth}</span> · ${t("浏览器本地计算|Local computation|ブラウザ内で計算|Calcul local")}</span><span id="rs-status" role="status"></span></div>
+ root.innerHTML=`<div class="rs-tabs">${Object.entries(ResourceGuide).map(([k,o])=>`<a ${k===id?'aria-current="page"':""} href="${core?"core":deep?"deep":advanced?"strata":"resource"}-${k}.html">${t(o.label)}</a>`).join("")}</div>
+ <div class="rs-row rs-info"><span><a href="${core?"deep-coupled.html":deep?"strata-dfn.html":advanced?"resource-oil.html":"strata-dfn.html"}">${advanced?t("基础实验|Benchmarks|基礎実験|Études simples"):t("进阶实验|Advanced studies|発展実験|Études avancées")} ↗</a>${deep?"":`　<a href="deep-coupled.html">${t("耦合与验证|Coupling & validation|連成と検証|Couplage et validation")} ↗</a>`}${deep&&!core?`　<a href="core-gas.html">${t("气田与耦合实验|Gas & coupled models|ガス田・連成解析|Gaz et couplages")} ↗</a>`:""}　<span id="rs-source">${synth}</span> · ${t("浏览器本地计算|Local computation|ブラウザ内で計算|Calcul local")}</span><span id="rs-status" role="status"></span></div>
  <div class="rs-shell"><form id="rs-inputs" novalidate>
  <div class="rs-row"><h3>${input}</h3><button type="reset">${t("恢复示例|Reset|初期化|Réinitialiser")}</button></div>
  ${fit?`<div id="dp-upload"></div>`:""}<div class="rs-fields">${fields[id].map(([k,v,lo,hi,step,u],i)=>g.choices?.[k]?`<label class="rs-choice"><span>${t(g.params[i])}</span><select name="${k}">${g.choices[k].map((label,j)=>`<option value="${j}" ${v===j?"selected":""}>${t(label)}</option>`).join("")}</select></label>`:`<label><span>${unit(g.params[i],u)}</span>
@@ -45,7 +46,7 @@
    q("#rs-source").textContent=data||message?local:synth;
    refresh();
  }}):null;
- const colors=["var(--link)","var(--good)","var(--purple)","var(--muted)","var(--ink)"];
+ const colors=["var(--link)","var(--good)","var(--purple)","var(--muted)","var(--ink)", "var(--link)"];
  // Preserve unsampled depth intervals in both displayed and exported logs.
  const segments=rows=>{
    if(!logs)return [rows];
@@ -62,8 +63,8 @@
    if(!current)return;
    const {rows}=current.result,[title,u,...ys]=g.views[view.value];
    const lines=ys.map((j,i)=>({j,rows,color:colors[i],label:t(g.cols[j-1])}));
-   const primary=fit&&ys.length===2?1:observed&&ys.length===3?1:id==="inverse"?1:id==="tight"&&ys.length===3?2:id==="shale"&&view.value==="0"?1:0;
-   if(baseline)lines.push({j:ys[primary],rows:baseline.result.rows,color:colors[4],label:base+" · "+lines[primary].label,alt:true});
+   const primary=gas&&ys.length>1?1:id==="reactive"&&ys.length===5?1:fit&&ys.length===2?1:observed&&ys.length===3?1:id==="inverse"?1:id==="tight"&&ys.length===3?2:id==="shale"&&view.value==="0"?1:0;
+   if(baseline&&!(gas&&baseline.v.windowId!==current.v.windowId)&&!(logs&&baseline.v.well!==current.v.well))lines.push({j:ys[primary],rows:baseline.result.rows,color:colors[4],label:base+" · "+lines[primary].label,alt:true});
    const xs=lines.flatMap(l=>l.rows.map(r=>r[0])),vs=lines.flatMap(l=>l.rows.map(r=>r[l.j]));
    const xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...vs),ymax=Math.max(...vs);
    const flat=ymax-ymin<Math.max(1,Math.abs(ymax))*1e-11;
@@ -78,12 +79,12 @@
    const ticks=(count,fn)=>Array.from({length:count+1},(_,i)=>fn(i/count)).join("");
    const label=unit(title,u),xLabel=unit(...g.x);
    const tickDigits=Math.min(10,Math.max(4,Math.ceil(Math.log10(Math.max(Math.abs(lo),Math.abs(hi))/(hi-lo)))+2));
-   const split=observed?current.result.lastTrain+.5:fit?current.result.lastTrain:0;
+   const split=observed?current.result.lastTrain+.5:fit||gas?current.result.lastTrain:0;
    plot.innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">
     <text x="6" y="16">${label}</text>
-    ${observed||fit?`<rect x="${X(split)}" y="${top}" width="${right-X(split)}" height="${bottom-top}" fill="var(--soft)"/><path d="M${X(split)} ${top} V${bottom}" stroke="var(--link)" stroke-dasharray="3 4"/>`:""}
+    ${observed||fit||gas?`<rect x="${X(split)}" y="${top}" width="${right-X(split)}" height="${bottom-top}" fill="var(--soft)"/><path d="M${X(split)} ${top} V${bottom}" stroke="var(--link)" stroke-dasharray="3 4"/>`:""}
     ${ticks(last-first,f=>{const y=(first+Math.round((last-first)*f))*grid;return `<path d="M${left} ${Y(y)}H${right}" stroke="var(--line)"/><text x="${left-8}" y="${Y(y)+4}" text-anchor="end">${n(y,tickDigits)}</text>`})}
-    ${ticks(id==="dfn"?Math.min(w<430?3:5,xmax-xmin):w<430?3:5,f=>{const x=xmin+((observed||id==="dfn")?Math.round((xmax-xmin)*f):(xmax-xmin)*f);return `<text x="${X(x)}" y="${bottom+19}" text-anchor="${f===1?"end":"middle"}">${n(x,4)}</text>`})}
+    ${ticks((id==="dfn"||gas)?Math.min(w<430?3:5,xmax-xmin):w<430?3:5,f=>{const x=xmin+((observed||gas||id==="dfn")?Math.round((xmax-xmin)*f):(xmax-xmin)*f);return `<text x="${X(x)}" y="${bottom+19}" text-anchor="${f===1?"end":"middle"}">${n(x,4)}</text>`})}
     <text x="${(left+right)/2}" y="${h-5}" text-anchor="middle">${xLabel}</text>
     ${lines.flatMap(l=>segments(l.rows).map(part=>`<polyline fill="none" stroke="${l.color}" stroke-width="2" ${l.alt?'stroke-dasharray="5 4"':observed&&l.j===3?'stroke-dasharray="2 5"':""} points="${curved(part,l.j,X,Y)}"/>`)).join("")}
     <g id="rs-cursor"></g></svg>`;
@@ -152,7 +153,7 @@
    q("#rs-changes").innerHTML=baseline?`<b>${base} · Δ</b>${changes||" 0"}`:"";
    q("#rs-metrics").innerHTML=g.metrics.map(([label,u],i)=>{
      if(observed&&i===0&&current.v.basis)u="bbl/(well·yr)";
-     const compatible=!baseline||!(observed&&(i===0&&current.v.basis!==baseline.v.basis||i===3&&current.v.hold!==baseline.v.hold)||fit&&i>=2&&(current.v.hold!==baseline.v.hold||current.v.seed!==baseline.v.seed)||logs&&i<3&&current.v.well!==baseline.v.well);
+     const compatible=!baseline||!(observed&&(i===0&&current.v.basis!==baseline.v.basis||i===3&&current.v.hold!==baseline.v.hold)||fit&&i>=2&&(current.v.hold!==baseline.v.hold||current.v.seed!==baseline.v.seed)||logs&&(i<3||core)&&current.v.well!==baseline.v.well||gas&&(current.v.windowId!==baseline.v.windowId||current.v.hold!==baseline.v.hold));
      const value=current.result.metrics[i],delta=baseline?value-baseline.result.metrics[i]:0;
      return `<div><span>${t(label)}</span><strong>${n(value,6)} <small>${u==="–"?"":u}</small></strong>${baseline&&compatible?`<small>Δ ${delta>0?"+":""}${n(delta)} ${u==="%"?"pp":u==="–"?"":u}</small>`:""}</div>`;
    }).join("");
@@ -164,14 +165,18 @@
    if(!current)return;
    const a=document.createElement("a");
    a.href=URL.createObjectURL(new Blob([s],{type}));
-   a.download="subtervium-"+(observed?current.result.source.number+"-":logs?"public-"+current.result.well+"-":current.synthetic?"synthetic-":"local-")+id+"."+ext;a.click();
+   a.download="subtervium-"+(observed?current.result.source.number+"-":gas?"Saltfleetby-":logs?"public-"+current.result.well+"-":current.synthetic?"synthetic-":"local-")+id+"."+ext;a.click();
    setTimeout(()=>URL.revokeObjectURL(a.href),5000);
  }
  q("#rs-json").onclick=()=>download("json",JSON.stringify({...current,baseline},null,2),"application/json");
  q("#rs-csv").onclick=()=>{
    const {columns,rows,source}=current.result;
-   const provenance=logs?"public_logs":current.synthetic?"synthetic":"local_unverified";
+   const provenance=gas?"public_gas":logs?"public_logs":current.synthetic?"synthetic":"local_unverified";
    const data=deep?[["study","origin","well","revision",...columns],...rows.map(r=>[id,provenance,current.result.well||"",revision,...r])]:observed?[["field_number","fit_basis",...columns],...rows.map(r=>[source.number,current.v.basis?"per_well":"whole_field",...r])]:[columns,...rows];
+   if(gas){
+     data[0].push("field","dataset","attribution","licence");
+     for(const row of data.slice(1))row.push(source.name,source.title+" "+source.copyright,source.credit,source.terms);
+   }
    download("csv",data.map(r=>r.join(",")).join("\r\n"),"text/csv;charset=utf-8");
  };
  q("#rs-svg").onclick=()=>{
@@ -190,6 +195,12 @@
      meta.textContent=[id,current.result.well,revision.slice(0,10)].filter(Boolean).join(" · ");
      meta.setAttribute("y",height+9);svg.append(meta);
      svg.setAttribute("viewBox","0 0 "+w+" "+(height+20));svg.setAttribute("height",height+20);
+   }
+   if(gas){
+     const a=current.result.source;
+     const desc=document.createElementNS("http://www.w3.org/2000/svg","desc");
+     desc.textContent=[a.name,a.title,a.copyright,a.credit,a.terms].join(" · ");svg.prepend(desc);
+     svg.lastElementChild.textContent=a.name+" · "+current.result.rows[0][11]+"–"+current.result.rows.at(-1)[11]+" · "+revision.slice(0,8);
    }
    if(observed){
      const caption=svg.lastElementChild;
@@ -235,12 +246,12 @@
          if(progress){status.textContent=progress.join(" / ");return}
          stop(error||"");if(error)return;
          status.textContent=t("计算完成|Computed|計算完了|Calcul terminé")+" · "+Math.round(performance.now()-start)+" ms";
-         current={id,v,revision,synthetic:fit?result.synthetic:!observed&&!logs,result};out.hidden=false;pin.disabled=false;
-         step.max=result.rows.length-1;step.value=id==="slip"?result.rows.reduce((j,row,i)=>Math.abs(row[0]-result.peakDay)<Math.abs(result.rows[j][0]-result.peakDay)?i:j,0):id==="mixture"?Math.floor(+step.max*.45):id==="egs"&&result.reached
+         current={id,v,revision,synthetic:fit?result.synthetic:!observed&&!logs&&!gas,result};out.hidden=false;pin.disabled=false;
+         step.max=result.rows.length-1;step.value=gas?result.rows.length-v.hold:core&&id==="reactive"?20:id==="slip"?result.rows.reduce((j,row,i)=>Math.abs(row[0]-result.peakDay)<Math.abs(result.rows[j][0]-result.peakDay)?i:j,0):id==="mixture"?Math.floor(+step.max*.45):id==="egs"&&result.reached
            ?result.rows.reduce((j,row,i)=>Math.abs(row[0]-result.metrics[2])<Math.abs(result.rows[j][0]-result.metrics[2])?i:j,0)
            :Math.round(+step.max*(id==="oil" ? .125 : id==="inverse" ? .5 : 1));
          q("#rs-diagnostic").innerHTML=diagnostics(result);
-         if(advanced||deep)extra=(deep?DeepView:StrataView).mount({id,r:result,v,t,n,tab,step,read,q});
+         if(advanced||deep)extra=(core?CoreView:deep?DeepView:StrataView).mount({id,r:result,v,t,n,tab,step,read,q});
          compare();dataTable();
        };
        w.postMessage({id,v,history});

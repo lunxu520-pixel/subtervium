@@ -30,7 +30,7 @@
    ].join("|"),
    refs:[["EDFM · 3D","https://doi.org/10.3390/su16229803"],["Fracture graph","https://doi.org/10.1103/PhysRevE.97.033304"],["Cubic law","https://doi.org/10.1029/WR016i006p01016"]]
  };
- globalThis.drawCoupled=(container,r,v,t)=>{
+ globalThis.drawCoupled=(container,r,v,t,attribute=null)=>{
    const {grid,planes,frames,box,links}=r,[nx,ny,nz]=grid.dims,[dx,dy,dz]=grid.h;
    const find=k=>container.querySelector("#cf-"+k),fmt=x=>String(+x.toPrecision(5));
    const layer=t("基质切片|Matrix slice|母岩断面|Coupe de matrice"),fract=t("裂缝|Fractures|亀裂|Fractures");
@@ -42,7 +42,7 @@
      <div style="background:#0b1e34;border-radius:6px;color:#dbeaff;overflow:hidden">
        <svg tabindex="0" id="cf-volume" role="group" aria-label="${inspect}" viewBox="0 0 540 314" style="display:block;cursor:grab;touch-action:none;background:transparent;width:100%;height:auto;max-height:380px"></svg>
        <div style="display:flex;align-items:center;gap:8px;padding:6px 14px 12px;font:12px var(--mono)">
-        <span>p · 0</span><span style="height:7px;width:32%;background:linear-gradient(90deg,#746ade,#2fa9ed,#57efbf)"></span><span>${fmt(v.dp*1000)} kPa</span><span style="margin-left:auto" id="cf-now"></span></div>
+        <span id="cf-min"></span><span id="cf-ramp" style="height:7px;width:30%"></span><span id="cf-max"></span><span style="margin-left:auto" id="cf-now"></span></div>
      </div>
      <div class="rs-row"><label style="display:flex;align-items:center;gap:6px">${layer}
        <select id="cf-layer" style="width:auto">${Array.from({length:nz},(_,j)=>`<option value="${j}" ${j===Math.floor(nz/2)?"selected":""}>z = ${fmt((j+.5)*dz)} m</option>`).join("")}</select></label>
@@ -53,14 +53,24 @@
    </div>`;
    const svg=find("volume"),showPlanes=find("planes"),sel=find("layer"),picked=find("picked");
    const corners=Array.from({length:8},(_,i)=>box.map((w,j)=>i&(1<<j)?w:0));
-   const ramp=[[116,106,222],[47,169,237],[87,239,191]];
+   const pressure={name:"p",low:0,high:v.dp,scale:1000,unit:"kPa",ramp:[[116,106,222],[47,169,237],[87,239,191]]};
+   let display;
+   const value=x=>fmt(x*display.scale)+" "+display.unit;
+   function setAttribute(a){
+     display={...pressure,...a};
+     find("min").textContent=display.name+" · "+fmt(display.low*display.scale);
+     find("max").textContent=value(display.high);
+     find("ramp").style.background="linear-gradient(90deg,"+display.ramp.map(rgb=>"rgb("+rgb.join(",")+")").join(",")+")";
+     svg.setAttribute("data-field",display.key||"p");
+     render();
+   }
    function color(p){
-     const u=Math.min(2,Math.max(0,2*p/v.dp)),i=Math.min(1,Math.floor(u));
+     const {low,high,ramp}=display,u=Math.min(2,Math.max(0,2*(p-low)/(high-low))),i=Math.min(1,Math.floor(u));
      return "rgb("+ramp[i].map((a,j)=>Math.round(a+(ramp[i+1][j]-a)*(u-i))).join(",")+")";
    }
    let az=-24,elev=35,at=frames.length-1,choice=null;
    function render(){
-     const f=frames[at],k=+sel.value,z=(k+.5)*dz;
+     const f=display.key?frames[at][display.key]:frames[at],k=+sel.value,z=(k+.5)*dz;
      const a=az*Math.PI/180,b=elev*Math.PI/180,c=Math.cos(a),s=Math.sin(a),d=Math.cos(b),h=Math.sin(b);
      const rotate=([x,y,z])=>{
        x-=box[0]/2;y-=box[1]/2;z-=box[2]/2;
@@ -81,14 +91,14 @@
      for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
        const idx=i+nx*(j+ny*k),ps=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]].map(([x,y])=>[x*dx,y*dy,z]);
        const p=f.matrix[idx],center=[(i+.5)*dx,(j+.5)*dy,z];
-       polygon("M"+idx,ps,center,p,.86,`M${idx+1} · (${center.map(fmt).join(", ")}) m · ${fmt(p*1000)} kPa · ${fract} ${links.filter(a=>a.cell===idx).length}`);
+       polygon("M"+idx,ps,center,p,.86,`M${idx+1} · (${center.map(fmt).join(", ")}) m · ${value(p)} · ${fract} ${links.filter(a=>a.cell===idx).length}`);
      }
      if(showPlanes.checked)planes.forEach((plane,i)=>{
        const p=f.fractures[i];
-       polygon("F"+i,plane.vertices,plane.center,p,.36,`F${i+1} · ${fmt(plane.area)} m² · ${fmt(p*1000)} kPa · ${t("交换连接|Exchange links|交換接続|Connexions")} ${links.filter(a=>a.f===i).length}`);
+       polygon("F"+i,plane.vertices,plane.center,p,.36,`F${i+1} · ${fmt(plane.area)} m² · ${value(p)} · ${t("交换连接|Exchange links|交換接続|Connexions")} ${links.filter(a=>a.f===i).length}`);
      });
      for(let i=0;i<8;i++)for(const bit of [1,2,4])if(!(i&bit)){
-       scene+=`<polyline points="${points([corners[i],corners[i+bit]])}" stroke="${bit===1?"#83a9c7":color(i&1?0:v.dp)}" opacity=".75"/>`;
+       scene+=`<polyline points="${points([corners[i],corners[i+bit]])}" stroke="${bit===1||display.key==="sw"?"#83a9c7":color(i&1?0:v.dp)}" opacity=".75"/>`;
      }
      scene+=shapes.sort((a,b)=>a[0]-b[0]).map(s=>s[1]).join("");
      // Draw selected plane/cell connections to the visible slice only.
@@ -129,7 +139,7 @@
      const m={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,10],ArrowDown:[0,-10]}[e.key];
      if(m){e.preventDefault();pose(az+m[0],elev+m[1])}
    };
-   render();
-   return {show(i){if(at!==i){at=i;render()}},stop(){drag=null}};
+   setAttribute(attribute);
+   return {setAttribute,show(i){if(at!==i){at=i;render()}},stop(){drag=null}};
  };
 })();
