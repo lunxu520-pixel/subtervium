@@ -1,0 +1,11 @@
+#rs #tw-matrix{min-width:440px;max-width:820px;margin:auto}
+#rs #tw-matrix [data-well]{cursor:pointer}
+#rs #tw-read{font-family:var(--mono);margin-top:8px;overflow-wrap:anywhere}
+#rs .tr-exports{border-top:1px solid var(--line);margin-top:16px;padding:12px 0;gap:8px}
+#rs .tr-exports small{font:13px/1.6 var(--ui);color:var(--muted);max-width:46ch}
+#rs .tr-exports button{margin:4px 0}
+#rs #rs-pack{background:var(--link);color:var(--card)}
+#rs[data-terra] .rs-math{overflow-wrap:anywhere;white-space:pre-wrap}
+#rs[data-terra] button:focus-visible,#rs[data-terra] select:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+#rs[data-terra]{--trace:#93612d;--comparison:#a13573}
+html[data-theme=dark] #rs[data-terra]{--trace:#e9bd82;--comparison:#fa9bcf}
