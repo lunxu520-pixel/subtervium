@@ -58,7 +58,7 @@ const runs=[["current",current]];
 if(current.baseline!==null)runs.push(["baseline",current.baseline]);
 for(const [name,run] of runs){
   if(!run||run.revision!==revision)throw Error(name+": solver.js SHA-256 mismatch");
-  if(run.synthetic!==(run.id!=="wells"))throw Error(name+": inconsistent data origin");
+  if(run.synthetic!==(run.id!=="wells"&&run.id!=="crosswell"))throw Error(name+": inconsistent data origin");
   if(typeof run.id!=="string"||run.id!==current.id||!run.v||!run.result)
     throw Error(name+": invalid study");
 }

@@ -50,7 +50,8 @@
    }
  };
  globalThis.TerraReport=({id,v,result:r,revision,synthetic},baseline,g,view,pack)=>{
-   const [title,abstract,method,results,limits]=sections[id](r,v);
+   const describe=sections[id]||globalThis.RidgeSections?.[id];
+   const [title,abstract,method,results,limits]=describe(r,v);
    const inputs=ResourceBuild.fields[id].map(([k,,,,,u],i)=>[en(g.params[i]),g.choices?.[k]?en(g.choices[k][v[k]]):v[k],u]);
    const metrics=g.metrics.map(([label,u],i)=>[en(label),num(r.metrics[i]),u]);
    const [chart,u,...cols]=g.views[view];
